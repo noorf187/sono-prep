@@ -1,31 +1,122 @@
-# SMART Patient App
+# Sono Prep
 
-A patient-facing SMART on FHIR app for GitHub Pages. The patient signs in against the SMART Health IT R4 sandbox. The app builds an International Patient Summary from that record and can create a SMART Health Link for it.
+**A pre-scan summary a patient shares with their sonographer before an ultrasound.**
+
+Sono Prep is a patient-facing SMART on FHIR app. The patient signs in to the SMART Health IT R4 sandbox, and the app turns their record into one "pre-scan card": BMI, blood pressure, height and weight with dates, allergies, current medications, active problems, recent surgeries, and a short list of things for the sonographer to check (like a blood thinner or a recent surgery). Built for HL7 Break the Code, Fall 2026.
+
+- **Live app:** https://noorf187.github.io/sono-prep/
+- **Demo video:** _(YouTube link goes here)_
+
+All data is synthetic test data from the SMART sandbox.
+
+---
+
+## Launch instructions
+
+No accounts, settings, or installs needed.
+
+1. Open **https://noorf187.github.io/sono-prep/**
+2. Click **Sign in**. You are sent to the SMART Health IT R4 sandbox (`launch.smarthealthit.org`) in **patient standalone launch** mode.
+3. On **Patient Login**, choose a test patient from the dropdown and click **Login**.
+4. On **Authorize App Launch**, review the permissions and click **Approve**.
+5. You come back to Sono Prep. A successful launch shows the patient's name, gender, birth date and age, then the **Pre-scan card**.
+
+**Try this to confirm it works:** sign in as **Mr. Adán Portillo**. The pre-scan card should show his BMI, blood pressure, height and weight with dates, and the "Things to check before scanning" box should flag **Warfarin** as a possible blood thinner. Then click **Sign out**, sign in as **Mr. Abdul Koepp**, and check that Allergies says "No allergy records found. That doesn't mean no allergies, so ask the patient."
+
+To switch patients, click **Sign out** at the bottom of the page first, then sign in again and pick a different name.
+
+| Page | URL |
+| --- | --- |
+| Start page | https://noorf187.github.io/sono-prep/ |
+| Sign-in (starts SMART launch) | https://noorf187.github.io/sono-prep/launch.html |
+| Health check | https://noorf187.github.io/sono-prep/health.html |
+
+---
+
+## Requirement 1: Working app and clear purpose
+
+- **Who it's for:** a patient getting an ultrasound, and the sonographer who scans them.
+- **Problem:** before a scan, sonographers often rely on a paper form or have to dig through the chart for the few things that matter for the scan (blood thinners, recent surgeries, body habitus, allergies).
+- **What the user can do:** sign in with their own health record and get one screen with the pre-scan card, a "things to check" list, and their full record underneath. They can also make a SMART Health Link QR code to share it.
+- **What I added beyond the starter app:**
+  - The **Pre-scan card** at the top (BMI, blood pressure, height, weight, allergies, current meds, active problems, surgeries and procedures in the last 2 years)
+  - **"Things to check before scanning" flags:** possible blood thinners (name match on active medications), recent surgery in the last 2 years, BMI of 35 or higher, and any part of the record that couldn't load
+  - **Display fixes:** blood pressure shown as systolic/diastolic, dates on every item, sensible rounding, only the newest result for each test, immunizations grouped with dose counts
+  - **Accuracy fixes:** failed searches say "Couldn't load" instead of "None recorded"
+  - New scope `patient/Procedure.read` to get surgeries
+
+## Requirement 2: FHIR data retrieval and use
+
+- **Sandbox:** SMART Health IT R4 sandbox (`https://launch.smarthealthit.org/v/r4/...`), FHIR R4.
+- **Resources requested** (all for the signed-in patient, read only):
+
+| Resource | Used for |
+| --- | --- |
+| Patient | Name, gender, birth date, age |
+| Observation | BMI (LOINC 39156-5), blood pressure (85354-9 or 55284-4, with systolic 8480-6 and diastolic 8462-4 in `component`), height (8302-2), weight (29463-7), other latest results |
+| AllergyIntolerance | Allergies |
+| MedicationRequest | Current (status `active`) and past medications, blood thinner flag |
+| Condition | Active problems (clinicalStatus `active`) and full problem list |
+| Procedure | Surgeries and procedures in the last 2 years, recent surgery flag |
+| Immunization | Immunization history |
+
+- **How it gets the right patient:** after sign-in, `FHIR.oauth2.ready()` gives a client that knows the patient id from the launch context (`client.patient.id`). Every search uses it, for example `Observation?patient={id}&_sort=-date&_count=200`. Nothing is hardcoded.
+- **How the resources relate:** every Observation, Condition, MedicationRequest, AllergyIntolerance, Procedure and Immunization points back to the Patient through its `subject`/`patient` reference, which is why searching by `patient={id}` returns only that person's data.
+- **Code:** `loadSummary()` and `search()` in `index.html` make the requests. `showSummary()`, `showVitals()` and `showFlags()` turn the responses into the card.
+
+## Requirement 3: SMART workflow and settings
+
+| Setting | Value in this app | Where |
+| --- | --- | --- |
+| Launch type | Standalone patient launch (the patient opens the app themselves). Launch option `3` in the sandbox launch settings. | `launch.html` |
+| FHIR server (iss) | SMART Health IT R4 sandbox: `https://launch.smarthealthit.org/v/r4/sim/{launch settings}/fhir`. fhirclient reads `{iss}/.well-known/smart-configuration` to find the authorization and token endpoints. | `launch.html`, `sandboxIss` |
+| Client ID | `my_web_app`, the public ID that tells the authorization server which app is asking. It is not a secret. This is a public browser app, so there is **no client secret**. An access token is different again: it's the temporary pass the app gets after the user approves. | `launch.html` |
+| Scopes | `launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read patient/Procedure.read` | `launch.html` |
+| Redirect URI | `https://noorf187.github.io/sono-prep/index.html` (written as `index.html` in the code, and fhirclient turns it into the full URL). It must match what the app is registered with, so the code can't be sent somewhere else. | `launch.html` |
+
+**What each scope is for:** `launch/patient` asks for patient context (which patient). `openid` and `fhirUser` ask who signed in. Each `patient/X.read` lets the app read that resource type for the patient in context only. They're all read-only because the app never changes the record. The server can grant less than requested, and the app handles that by showing "Couldn't load" for any section that is refused.
+
+**The flow, step by step:**
+
+1. `launch.html` calls **`FHIR.oauth2.authorize()`** with the client ID, scopes, redirect URI and iss. fhirclient finds the endpoints from `/.well-known/smart-configuration` and sends the browser to the sandbox's authorization endpoint.
+2. The patient picks who they are, logs in, and approves the scopes on the sandbox's page (the app never sees a password).
+3. The sandbox redirects the browser back to `index.html?code=...&state=...` with a short-lived **authorization code**.
+4. `index.html` calls **`FHIR.oauth2.ready()`**, which checks the `state`, sends the code to the token endpoint, and gets back an **access token** plus the **patient id** (patient context).
+5. The app uses that token to make FHIR requests: `client.patient.read()` and the searches in `loadSummary()`.
+
+So: redirect → authorization code → access token → FHIR requests for the patient in context.
+
+## Requirement 4: Accurate and understandable information
+
+- Each vital shows its **date**, so old data is obvious.
+- Blood pressure reads **both numbers** from `component`. The sandbox uses the older code 55284-4 for blood pressure, so the app checks for both codes.
+- Numbers are **rounded** (for example LDL 105 mg/dL, not 105.12004564964084).
+- Only the **newest result per test** is shown in "Latest results".
+- **Missing is not the same as none:** if there are no allergy records, the card says "No allergy records found. That doesn't mean no allergies, so ask the patient." Empty meds say "No active medication orders found in the record. Ask the patient what they take."
+- **Failed is not the same as empty:** if a search fails or a scope isn't granted, that section says "Couldn't load this from the record" and a flag warns that the card may be missing information.
+- **Limits:** the blood thinner flag is a simple name match and can miss drugs. The surgery flag uses keywords in the procedure name. "Current medications" means MedicationRequest status `active`, which depends on how up to date the record is. The flags are reminders, not medical advice.
+
+## Requirement 5: Responsible development
+
+- **Synthetic data only:** all patients are generated test patients in the public SMART sandbox.
+- **No secrets:** the app is a public client with no client secret. There are no passwords, API keys or tokens in this repo or the video. fhirclient keeps the access token in the browser's `sessionStorage` for that tab only, and **Sign out** clears it.
+- **Read only:** every scope is `.read`. The app never creates, changes or deletes data.
+- **What it can't do yet:** the sandbox records mostly stop around 2020, so the "last 2 years" surgery check rarely finds anything there; it doesn't check medications against a full drug database, it doesn't know which body part is being scanned, it only works with the SMART sandbox (a real hospital would need to register the app and give it a client ID), and the QR code shares the whole summary, not just the pre-scan card.
+
+## Requirement 6: Kill the Clipboard
+
+The app can create a **SMART Health Link** from the patient's summary. **Create health link** builds an International Patient Summary (a FHIR `document` Bundle with a Composition and sections for problems, allergies, medications, immunizations and results), encrypts it in the browser, hosts the encrypted file on the public SHL demo server (`api.vaxx.link`), and shows a QR code. Scanning it opens the summary in the SHL viewer. The key is only in the link, so the server can't read the data. This is how the patient could share their info at check-in instead of filling in a clipboard form. Planned: share just the pre-scan card instead of the full summary.
+
+---
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | App home and OAuth redirect target. Shows an International Patient Summary and can create a SMART Health Link. |
-| `launch.html` | Patient standalone launch. Calls `FHIR.oauth2.authorize()`. |
-| `health.html` | Static hosting smoke check. |
+| `index.html` | Redirect target after sign-in. Runs `FHIR.oauth2.ready()`, loads the data, and shows the pre-scan card, full record and SMART Health Link. |
+| `launch.html` | Starts the SMART standalone patient launch with `FHIR.oauth2.authorize()`. |
+| `launch/launch.html` | Optional: pick a patient from the full sandbox patient browser. |
+| `health.html` | Static hosting check. |
 | `.nojekyll` | Serves the files as-is on GitHub Pages. |
-| `README.md` | Publishing instructions and how to sign in. |
 
-## Publish and verify
-
-1. Put these files, including `.nojekyll`, at the root of a GitHub project repository and push them to `main`.
-2. In **Settings → Pages → Build and deployment**, select **Deploy from a branch**, then **main** and **/(root)**. Save.
-3. After deployment, open `launch.html` and sign in as a patient. The app opens `index.html` and shows the summary sections. **Create health link** encrypts the summary, hosts it on the public [SHL demo API](https://api.vaxx.link), and shows a QR code you can scan right away.
-
-| Page | Default GitHub Pages URL |
-| --- | --- |
-| App, after sign-in | `https://<owner>.github.io/<repo>/` |
-| Health check | `https://<owner>.github.io/<repo>/health.html` |
-| Patient sign-in | `https://<owner>.github.io/<repo>/launch.html` |
-
-These URLs assume a project site with the default domain. A repository named `<owner>.github.io` publishes at `https://<owner>.github.io/`, with the file paths directly under that root. [GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
-
-## Patient sign-in
-
-`launch.html` starts a standalone launch at the [SMART Health IT R4 sandbox](https://launch.smarthealthit.org/). The scope includes `patient/Patient.read` plus the summary resources (AllergyIntolerance, Condition, MedicationRequest, Immunization, Observation). The sandbox does not implement `Patient/$summary`, so `index.html` assembles the [International Patient Summary](https://hl7.org/fhir/uv/ips/) in the browser. **Create health link** encrypts that document and hosts it on the public [SHL demo API](https://api.vaxx.link), then builds a [SMART Health Link](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) you can scan in the [viewer](https://viewer.tcpdev.org/). [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
+Built from the [Break the Code starter app](https://github.com/samoanGuy7/Smart-App). Code was written with help from an AI coding assistant, and I tested and reviewed the changes.
