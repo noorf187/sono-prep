@@ -7,50 +7,70 @@
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 44rem; line-height: 1.5; padding: 0 1rem; color: #1a1a1a; font-size: 1.05rem; }
-    h1 { margin-bottom: 0.2rem; }
-    section { margin-top: 1.5rem; }
-    h2 { font-size: 1.15rem; margin-bottom: 0.3rem; }
-    h3 { font-size: 1rem; margin: 1rem 0 0.2rem; }
+    :root {
+      --text: #1d2a33; --muted: #5a6872; --bg: #f3f7f9; --panel: #ffffff;
+      --line: #d9e4ea; --brand: #0f6e7a; --brand-dark: #0a4f58; --brand-soft: #e3f2f3;
+      --warn: #8a5300; --warn-bg: #fff6e6; --warn-line: #e8b866; --err: #8a1f1f;
+      --old: #7a4b00; --old-bg: #fdf0d9; --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 1.05rem; line-height: 1.55;
+      color: var(--text); background: var(--bg); margin: 0; padding: 1.5rem 1rem 3rem;
+      background-image: radial-gradient(900px 320px at 10% -120px, rgba(15,110,122,0.14), transparent 65%); background-repeat: no-repeat; }
+    main { max-width: 46rem; margin: 0 auto; }
+    h1, h2, h3 { letter-spacing: -0.01em; }
+    h1 { font-size: 2.1rem; margin: 0 0 0.3rem; }
+    h2 { font-size: 1.3rem; margin: 0 0 0.4rem; }
+    h3 { font-size: 1.02rem; margin: 1.1rem 0 0.25rem; }
+    section { margin-top: 1.75rem; }
     ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
-    li { margin: 0.15rem 0; }
-    button, textarea { font: inherit; }
-    button { padding: 0.5rem 0.9rem; }
-    textarea { width: 100%; min-height: 6rem; }
-    .error { color: #8a1f1f; }
-    .muted { color: #555; }
-    .date { color: #555; font-size: 0.92rem; }
-    .card { border: 2px solid #1f4e79; border-radius: 10px; padding: 1rem 1.2rem; background: #f4f8fc; }
-    .card h2 { margin-top: 0; }
-    .vitals { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem; margin: 0.5rem 0; padding: 0; list-style: none; }
-    .vitals li { background: #fff; border: 1px solid #c9d6e3; border-radius: 6px; padding: 0.5rem 0.7rem; }
-    .vitals strong { display: block; font-size: 1.15rem; }
-    .flags { border: 2px solid #9a5b00; background: #fff8ec; border-radius: 8px; padding: 0.6rem 1rem; margin-top: 0.8rem; }
-    .flags h3 { margin-top: 0; }
-    .note { font-size: 0.9rem; color: #555; }
+    li { margin: 0.2rem 0; }
+    a { color: var(--brand); text-underline-offset: 2px; }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+    button { font: inherit; font-weight: 600; min-height: 2.75rem; padding: 0.6rem 1.3rem; border: 1px solid var(--brand); border-radius: 999px; background: var(--brand); color: #fff; cursor: pointer; }
+    button:hover { background: var(--brand-dark); }
+    .button-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.6rem 1.4rem; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 600; text-decoration: none; }
+    .button-link:hover { background: var(--brand-dark); color: #fff; }
+    textarea { font: inherit; width: 100%; min-height: 6rem; border: 1px solid var(--line); border-radius: 12px; padding: 0.5rem; }
+    .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.74rem; font-weight: 700; color: var(--brand); margin: 0 0 0.3rem; }
+    .hero { background: linear-gradient(140deg, #ffffff 0%, var(--brand-soft) 100%); border: 1px solid var(--line); border-radius: 24px; padding: 1.8rem 1.6rem; box-shadow: 0 14px 34px rgba(15,60,70,0.07); }
+    .hero p { margin: 0.4rem 0 0; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem 1.3rem; box-shadow: 0 1px 2px rgba(15,60,70,0.04), 0 10px 24px rgba(15,60,70,0.05); }
+    .error { color: var(--err); }
+    .muted { color: var(--muted); }
+    .date { color: var(--muted); font-size: 0.9rem; }
+    .old { display: inline-block; margin-left: 0.35rem; padding: 0 0.45rem; border-radius: 999px; background: var(--old-bg); color: var(--old); font-size: 0.78rem; font-weight: 600; }
+    .identity { font-size: 1.1rem; }
+    .card { border: 2px solid var(--brand); }
+    .card h2 { margin-top: 0; color: var(--brand-dark); }
+    .vitals { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.6rem; margin: 0.6rem 0; padding: 0; list-style: none; }
+    .vitals li { background: var(--brand-soft); border-radius: 12px; padding: 0.6rem 0.8rem; margin: 0; }
+    .vitals strong { display: block; font-size: 1.25rem; }
+    .flags { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 12px; padding: 0.7rem 1rem; margin-top: 0.9rem; }
+    .flags h3 { margin-top: 0; color: var(--warn); }
+    .note { font-size: 0.88rem; color: var(--muted); }
     #qr { display: none; margin-top: 0.75rem; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Sono Prep</h1>
-    <p class="muted">A pre-scan summary you share with your sonographer before your ultrasound.</p>
-
-    <section id="signed-out">
-      <p>Sign in as the patient. The app reads your sandbox health record, builds a one-screen pre-scan card for your sonographer, and can make a SMART Health Link QR code you show at check-in.</p>
-      <ul>
-        <li><a href="./launch.html">Sign in</a></li>
-        <li><a href="./health.html">Health check</a></li>
-      </ul>
-    </section>
+    <header class="hero">
+      <p class="eyebrow">SMART on FHIR · patient app</p>
+      <h1>Sono Prep</h1>
+      <p class="muted">A pre-scan summary you share with your sonographer before your ultrasound.</p>
+      <div id="signed-out">
+        <p>Sign in with your health record. Sono Prep builds a one-screen pre-scan card for your sonographer and can make a QR code you show at check-in.</p>
+        <p style="margin-top:1rem"><a class="button-link" href="./launch.html">Sign in</a> &nbsp; <a href="./health.html">Health check</a></p>
+      </div>
+    </header>
 
     <p id="loading" class="muted" hidden>Loading your record…</p>
 
     <section id="record" hidden>
-      <p id="identity"></p>
+      <p id="identity" class="identity"></p>
 
       <!-- The pre-scan card: the one screen a sonographer looks at before scanning. -->
-      <section class="card" aria-labelledby="card-title">
+      <section class="panel card" aria-labelledby="card-title">
         <h2 id="card-title">Pre-scan card</h2>
         <ul class="vitals" id="card-vitals"></ul>
 
@@ -70,8 +90,10 @@
         <ul id="card-procedures"></ul>
       </section>
 
-      <h2 style="margin-top:2rem">Full record</h2>
-      <h3>Latest results</h3>
+      <section class="panel">
+      <h2>Full record</h2>
+      <h3>Latest available results</h3>
+      <p class="note">The newest result for each test. Results over a year old are marked, so old data isn't mistaken for current.</p>
       <ul id="results"></ul>
       <h3>All problems</h3>
       <ul id="problems"></ul>
@@ -79,9 +101,10 @@
       <ul id="medications"></ul>
       <h3>Immunizations</h3>
       <ul id="immunizations"></ul>
+      </section>
 
-      <section>
-        <h2>SMART Health Link</h2>
+      <section class="panel">
+        <h2>Share with a QR code</h2>
         <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
         <p><button id="share" type="button">Create health link</button></p>
         <p id="share-status" class="muted"></p>
@@ -279,8 +302,22 @@
         date.className = "date";
         date.textContent = formatDate(when);
         li.appendChild(date);
+        addOldBadge(li, when);
       }
       list.appendChild(li);
+    }
+
+    // Adds an "over a year old" tag next to dates older than 12 months,
+    // so the sonographer doesn't mistake old data for today's.
+    function addOldBadge(li, when) {
+      var yearAgo = new Date();
+      yearAgo.setFullYear(yearAgo.getFullYear() - 1);
+      if (toDate(when) < yearAgo) {
+        var tag = document.createElement("span");
+        tag.className = "old";
+        tag.textContent = "over a year old";
+        li.appendChild(tag);
+      }
     }
 
     // Builds the "Things to check" list: blood thinners, recent surgeries,
@@ -332,6 +369,7 @@
             date.textContent = " · " + text[1];
             li.appendChild(date);
           }
+          if (text[2]) addOldBadge(li, text[2]);
         } else {
           li.textContent = text;
         }
@@ -502,7 +540,7 @@
         }).join(", ");
       } else value = "Not recorded";
       var when = obsDate(obs);
-      return [name + ": " + value, when ? formatDate(when) : ""];
+      return [name + ": " + value, when ? formatDate(when) : "", when];
     }
 
     // Shows each vaccine once, with how many doses and the latest date,

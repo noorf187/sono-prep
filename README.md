@@ -101,11 +101,20 @@ So: redirect → authorization code → access token → FHIR requests for the p
 - **Synthetic data only:** all patients are generated test patients in the public SMART sandbox.
 - **No secrets:** the app is a public client with no client secret. There are no passwords, API keys or tokens in this repo or the video. fhirclient keeps the access token in the browser's `sessionStorage` for that tab only, and **Sign out** clears it.
 - **Read only:** every scope is `.read`. The app never creates, changes or deletes data.
-- **What it can't do yet:** the sandbox records mostly stop around 2020, so the "last 2 years" surgery check rarely finds anything there; it doesn't check medications against a full drug database, it doesn't know which body part is being scanned, it only works with the SMART sandbox (a real hospital would need to register the app and give it a client ID), and the QR code shares the whole summary, not just the pre-scan card.
+- **What it can't do yet:** see Future improvements below. In short, the sandbox records mostly stop around 2020, so the "last 2 years" surgery check rarely finds anything there; it doesn't check medications against a full drug database, it doesn't know which body part is being scanned, it only works with the SMART sandbox (a real hospital would need to register the app and give it a client ID), and the QR code shares the whole summary, not just the pre-scan card.
 
 ## Requirement 6: Kill the Clipboard
 
-The app can create a **SMART Health Link** from the patient's summary. **Create health link** builds an International Patient Summary (a FHIR `document` Bundle with a Composition and sections for problems, allergies, medications, immunizations and results), encrypts it in the browser, hosts the encrypted file on the public SHL demo server (`api.vaxx.link`), and shows a QR code. Scanning it opens the summary in the SHL viewer. The key is only in the link, so the server can't read the data. This is how the patient could share their info at check-in instead of filling in a clipboard form. Planned: share just the pre-scan card instead of the full summary.
+The app can create a **SMART Health Link** from the patient's summary. **Create health link** builds an International Patient Summary (a FHIR `document` Bundle with a Composition and sections for problems, allergies, medications, immunizations and results), encrypts it in the browser, hosts the encrypted file on the public SHL demo server (`api.vaxx.link`), and shows a QR code. Scanning it opens the summary in the SHL viewer. The key is only in the link, so the server can't read the data. This is how the patient could share their info at check-in instead of filling in a clipboard form.
+
+## Future improvements
+
+These are not built yet and are not shown as working in the app:
+
+- Share just the pre-scan card in the QR code, instead of the full summary
+- Check medications against a real drug database instead of a name match
+- Let the patient say which body part is being scanned, so the flags can focus on that area
+- Run against a real hospital's FHIR server (needs app registration and a client ID from that hospital)
 
 ---
 
