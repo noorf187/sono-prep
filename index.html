@@ -258,7 +258,7 @@
       var list = document.getElementById("card-vitals");
       list.textContent = "";
       var bmi = newestWithCode(observations, CODES.bmi);
-      var bp = newestWithCode(observations, CODES.bp);
+      var bp = newestBloodPressure(observations);
       var height = newestWithCode(observations, CODES.height);
       var weight = newestWithCode(observations, CODES.weight);
       addVital(list, "BMI", ok ? quantityText(bmi && bmi.valueQuantity, 1, true) : "Couldn't load", bmi);
@@ -492,7 +492,7 @@
     function resultLine(obs) {
       var name = codeText(obs.code) || "Result";
       var value;
-      if (firstCode(obs.code) === CODES.bp) value = bloodPressureText(obs);
+      if (isBloodPressure(obs)) value = bloodPressureText(obs);
       else if (obs.valueQuantity) value = quantityText(obs.valueQuantity, null);
       else if (obs.valueCodeableConcept) value = codeText(obs.valueCodeableConcept);
       else if (obs.valueString) value = obs.valueString;
@@ -536,6 +536,17 @@
     // The newest Observation with this LOINC code, or null if there isn't one.
     function newestWithCode(observations, code) {
       return sortNewest(observations.filter(function (obs) { return hasCode(obs.code, code); }), obsDate)[0] || null;
+    }
+
+    // Blood pressure can be coded as the newer panel (85354-9) or the older
+    // one (55284-4) depending on the server, so we look for the systolic part.
+    function isBloodPressure(obs) {
+      return hasCode(obs.code, CODES.bp) || hasCode(obs.code, "55284-4")
+        || (obs.component || []).some(function (p) { return hasCode(p.code, CODES.systolic); });
+    }
+
+    function newestBloodPressure(observations) {
+      return sortNewest(observations.filter(isBloodPressure), obsDate)[0] || null;
     }
 
     // "120/80 mm[Hg]" from the systolic and diastolic parts of a BP Observation.
