@@ -50,15 +50,15 @@ To switch patients, click **Sign out** at the bottom of the page first, then sig
 - **Sandbox:** SMART Health IT R4 sandbox (`https://launch.smarthealthit.org/v/r4/...`), FHIR R4.
 - **Resources requested** (all for the signed-in patient, read only):
 
-| Resource | Used for |
-| --- | --- |
-| Patient | Name, gender, birth date, age |
-| Observation | BMI (LOINC 39156-5), blood pressure (85354-9 or 55284-4, with systolic 8480-6 and diastolic 8462-4 in `component`), height (8302-2), weight (29463-7), other latest results |
-| AllergyIntolerance | Allergies |
-| MedicationRequest | Current (status `active`) and past medications, blood thinner flag |
-| Condition | Active problems (clinicalStatus `active`) and full problem list |
-| Procedure | Surgeries and procedures in the last 2 years, recent surgery flag |
-| Immunization | Immunization history |
+| Resource | Example request | Used for |
+| --- | --- | --- |
+| Patient | `GET Patient/{id}` (via `client.patient.read()`) | Name, gender, birth date, age |
+| Observation | `GET Observation?patient={id}&_sort=-date&_count=200` | BMI (LOINC 39156-5), blood pressure (85354-9 or 55284-4, with systolic 8480-6 and diastolic 8462-4 in `component`), height (8302-2), weight (29463-7), other latest results |
+| AllergyIntolerance | `GET AllergyIntolerance?patient={id}` | Allergies |
+| MedicationRequest | `GET MedicationRequest?patient={id}` | Current (status `active`) and past medications, blood thinner flag |
+| Condition | `GET Condition?patient={id}` | Active problems (clinicalStatus `active`) and full problem list |
+| Procedure | `GET Procedure?patient={id}&_sort=-date` | Surgeries and procedures in the last 2 years, recent surgery flag |
+| Immunization | `GET Immunization?patient={id}` | Immunization history |
 
 - **How it gets the right patient:** after sign-in, `FHIR.oauth2.ready()` gives a client that knows the patient id from the launch context (`client.patient.id`). Every search uses it, for example `Observation?patient={id}&_sort=-date&_count=200`. Nothing is hardcoded.
 - **How the resources relate:** every Observation, Condition, MedicationRequest, AllergyIntolerance, Procedure and Immunization points back to the Patient through its `subject`/`patient` reference, which is why searching by `patient={id}` returns only that person's data.
@@ -81,7 +81,7 @@ To switch patients, click **Sign out** at the bottom of the page first, then sig
 1. `launch.html` calls **`FHIR.oauth2.authorize()`** with the client ID, scopes, redirect URI and iss. fhirclient finds the endpoints from `/.well-known/smart-configuration` and sends the browser to the sandbox's authorization endpoint.
 2. The patient picks who they are, logs in, and approves the scopes on the sandbox's page (the app never sees a password).
 3. The sandbox redirects the browser back to `index.html?code=...&state=...` with a short-lived **authorization code**.
-4. `index.html` calls **`FHIR.oauth2.ready()`**, which checks the `state`, sends the code to the token endpoint, and gets back an **access token** plus the **patient id** (patient context).
+4. `index.html` calls **`FHIR.oauth2.ready()`**, which checks the `state`, sends the code to the token endpoint, and gets back an **access token** plus the **patient id** (patient context). The fhirclient library also adds PKCE (a one-time secret that proves the same app that asked for the code is the one trading it in) when the server's smart-configuration says it supports it.
 5. The app uses that token to make FHIR requests: `client.patient.read()` and the searches in `loadSummary()`.
 
 So: redirect → authorization code → access token → FHIR requests for the patient in context.
