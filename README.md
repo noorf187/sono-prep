@@ -105,7 +105,12 @@ So: redirect → authorization code → access token → FHIR requests for the p
 
 ## Requirement 6: Kill the Clipboard
 
-The app can create a **SMART Health Link** from the patient's summary. **Create health link** builds an International Patient Summary (a FHIR `document` Bundle with a Composition and sections for problems, allergies, medications, immunizations and results), encrypts it in the browser, hosts the encrypted file on the public SHL demo server (`api.vaxx.link`), and shows a QR code. Scanning it opens the summary in the SHL viewer. The key is only in the link, so the server can't read the data. This is how the patient could share their info at check-in instead of filling in a clipboard form.
+The app can create a **SMART Health Link** from the patient's summary. **Create health link** builds an International Patient Summary (a FHIR `document` Bundle with a Composition and sections for problems, allergies, medications, immunizations and results), encrypts it in the browser, hosts the encrypted file on the public SHL demo server (`api.vaxx.link`), and shows a QR code. Scanning it opens the summary in the SHL viewer. The key is only in the link, so the server can't read the data.
+
+- **What it shares:** the patient's International Patient Summary (problems, allergies, medications, immunizations, latest results).
+- **What the person scanning sees:** a web page (viewer.tcpdev.org) with the patient's name and birth date and a table for each section, with dates.
+- **How it cuts down on paperwork:** instead of filling in a clipboard form at check-in, the patient shows the QR code and the sonographer or front desk sees the same information straight from their record.
+- **What works now:** creating the link, the QR code, and opening it in the viewer. **Planned:** see Future improvements.
 
 ## Future improvements
 
