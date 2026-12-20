@@ -49,8 +49,7 @@ var SCAN_TYPES = {
       { id: "neckOther", text: "Any other neck surgery or radiation to the neck?", kind: "choice", options: ["No", "Yes", "Not sure"] },
       { id: "smoking", text: "Do you smoke?", kind: "choice", options: ["Never", "I used to", "Yes, now"] },
       { id: "family", text: "Has anyone in your family had a stroke or heart disease?", kind: "choice", options: ["Yes", "No", "Not sure"] },
-      { id: "earlier", text: "Have you had a carotid ultrasound or neck scan before?", kind: "choice", options: ["No", "Yes", "Not sure"] },
-      { id: "lieFlat", text: "Can you lie flat and turn your head side to side?", kind: "choice", options: ["Yes", "It's hard for me", "No"] }
+      { id: "earlier", text: "Have you had a carotid ultrasound or neck scan before?", kind: "choice", options: ["No", "Yes", "Not sure"] }
     ],
     staff: [
       "Take blood pressure in both arms (a big difference between arms can point to a narrowed artery).",

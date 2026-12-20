@@ -108,18 +108,18 @@ So: redirect → authorization code → access token → FHIR requests for the p
 
 ## Requirement 6: Kill the Clipboard
 
-The app can create a **SMART Health Link** from the patient's summary. **Create health link** builds an International Patient Summary (a FHIR `document` Bundle with a Composition and sections for problems, allergies, medications, immunizations and results), encrypts it in the browser, hosts the encrypted file on the public SHL demo server (`api.vaxx.link`), and shows a QR code. Scanning it opens the summary in the SHL viewer. The key is only in the link, so the server can't read the data.
+The app can share the pre-scan card as a **SMART Health Link**. In Step 4, **Create health link** builds a FHIR `document` Bundle (a Composition plus the resources it points to), encrypts it in the browser with a random key, hosts the encrypted file on the public SHL demo server (`api.vaxx.link`), and shows a QR code. The key is only in the link, so the server can't read the data.
 
-- **What it shares:** the patient's International Patient Summary (problems, allergies, medications, immunizations, latest results).
-- **What the person scanning sees:** a web page (viewer.tcpdev.org) with the patient's name and birth date and a table for each section, with dates.
-- **How it cuts down on paperwork:** instead of filling in a clipboard form at check-in, the patient shows the QR code and the sonographer or front desk sees the same information straight from their record.
-- **What works now:** creating the link, the QR code, and opening it in the viewer. **Planned:** see Future improvements.
+- **What it shares:** the pre-scan card. That means the patient's pre-scan answers for the picked scan (as a QuestionnaireResponse, plus a readable list), allergies, current medications, active problems, procedures in the last 2 years, and the latest BMI, height, weight and blood pressure.
+- **What the person scanning sees:** a web page (viewer.tcpdev.org) with the patient's name and birth date and a section for each of those, with dates.
+- **How it cuts down on paperwork:** instead of filling in a clipboard form at check-in, the patient answers the pre-scan questions at home, shows the QR code, and the sonographer sees the answers and the relevant record in one place. The sonographer still confirms everything with the patient.
+- **What works now:** picking a scan, answering the questions, creating the link and QR code, and opening it in the viewer. **Planned:** see Future improvements.
 
 ## Future improvements
 
 These are not built yet and are not shown as working in the app:
 
-- Share just the pre-scan card and the patient's answers in the QR code, instead of the full summary
+- Let the sonographer send updated answers back to the patient's record (right now the app is read-only)
 - Check medications against a real drug database instead of a name match
 - Let the patient say which body part is being scanned, so the flags can focus on that area
 - Run against a real hospital's FHIR server (needs app registration and a client ID from that hospital)

@@ -170,7 +170,7 @@
       <section class="panel">
         <p class="step">Step 4 · optional</p>
         <h2>Share with a QR code</h2>
-        <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
+        <p class="muted">Makes a SMART Health Link for your pre-scan card: allergies, current meds, active problems, recent procedures, latest vitals, and your pre-scan answers. It is encrypted in your browser and hosted on the public SHL demo server, and the sonographer scans the QR code to see it.</p>
         <p><button id="share" type="button">Create health link</button></p>
         <p id="share-status" class="muted"></p>
         <textarea id="share-link" hidden readonly></textarea>
@@ -682,7 +682,7 @@
       var payload = {
         url: "https://api.vaxx.link/api/shl/" + shl.id,
         key: key,
-        label: "International Patient Summary"
+        label: "Sono Prep pre-scan summary"
       };
       var shlink = "shlink:/" + base64url(JSON.stringify(payload));
       var viewer = "https://viewer.tcpdev.org/shlink.html#" + shlink;
@@ -706,15 +706,62 @@
       });
     }
 
+    // Builds what the QR code shares: a patient summary (FHIR "document"
+    // Bundle) limited to the pre-scan card: active problems, allergies,
+    // current meds, recent procedures, the newest vitals, and the
+    // patient's pre-scan answers for the picked scan.
     function ipsBundle(data) {
       var patient = data.patient;
-      var entries = [entry(patient)];
-      var problems = data.problems.map(entry);
+      var scan = SCAN_TYPES[currentScan];
+      var twoYearsAgo = new Date();
+      twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2);
+
+      var problems = data.problems.filter(isActiveCondition).map(entry);
       var allergies = data.allergies.map(entry);
-      var medications = data.medications.map(entry);
-      var immunizations = data.immunizations.map(entry);
-      var results = data.results.map(entry);
-      entries = entries.concat(problems, allergies, medications, immunizations, results);
+      var medications = data.medications.filter(function (m) { return m.status === "active"; }).map(entry);
+      var procedures = data.procedures.filter(function (p) {
+        return procedureDate(p) && toDate(procedureDate(p)) >= twoYearsAgo;
+      }).map(entry);
+      var vitals = [CODES.bmi, CODES.height, CODES.weight].map(function (code) { return newestWithCode(data.observations, code); })
+        .concat([newestBloodPressure(data.observations)])
+        .filter(Boolean).map(entry);
+
+      var sections = [
+        section("Allergies and intolerances", "48765-2", allergies),
+        section("Medications", "10160-0", medications),
+        section("Problems", "11450-4", problems),
+        section("History of procedures", "47519-4", procedures),
+        section("Vital signs", "8716-3", vitals)
+      ];
+      var extra = [];
+      if (scan) {
+        // The patient's answers go in as a QuestionnaireResponse, plus a
+        // readable list in the section text so any viewer can show them.
+        var answers = loadAnswers();
+        var response = {
+          resourceType: "QuestionnaireResponse",
+          status: "completed",
+          subject: { reference: "urn:uuid:" + patient.id },
+          authored: new Date().toISOString(),
+          item: scan.questions.map(function (q) {
+            var value = answers[q.id];
+            var values = Array.isArray(value) ? value : (value ? [value] : []);
+            return { linkId: q.id, text: q.text, answer: values.map(function (v) { return { valueString: v }; }) };
+          })
+        };
+        var responseEntry = entry(response);
+        extra.push(responseEntry);
+        var rows = scan.questions.map(function (q) {
+          var v = answers[q.id];
+          if (Array.isArray(v)) v = v.join(", ");
+          return "<li><b>" + escapeHtml(q.text) + "</b> " + escapeHtml(v || "Not answered") + "</li>";
+        }).join("");
+        sections.unshift({
+          title: "Pre-scan answers (" + scan.short + " ultrasound, patient-reported)",
+          text: { status: "generated", div: '<div xmlns="http://www.w3.org/1999/xhtml"><ul>' + rows + "</ul></div>" },
+          entry: [{ reference: responseEntry.fullUrl }]
+        });
+      }
 
       var composition = {
         resourceType: "Composition",
@@ -722,24 +769,25 @@
         type: loinc("60591-5", "Patient summary Document"),
         subject: { reference: "urn:uuid:" + patient.id },
         date: new Date().toISOString(),
-        title: "International Patient Summary",
-        author: [{ display: "SMART Patient App" }],
-        section: [
-          section("Problems", "11450-4", problems),
-          section("Allergies and intolerances", "48765-2", allergies),
-          section("Medications", "10160-0", medications),
-          section("Immunizations", "11369-6", immunizations),
-          section("Results", "30954-2", results)
-        ]
+        title: "Pre-scan summary" + (scan ? " for a " + scan.short.toLowerCase() + " ultrasound" : ""),
+        author: [{ display: "Sono Prep (SMART on FHIR app)" }],
+        section: sections
       };
-      entries.unshift(entry(composition));
 
+      var entries = [entry(composition), entry(patient)]
+        .concat(allergies, medications, problems, procedures, vitals, extra);
       return {
         resourceType: "Bundle",
         type: "document",
         timestamp: new Date().toISOString(),
         entry: entries
       };
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
     }
 
     function entry(resource) {
