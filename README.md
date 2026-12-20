@@ -133,4 +133,4 @@ These are not built yet and are not shown as working in the app:
 | `health.html` | Static hosting check. |
 | `.nojekyll` | Serves the files as-is on GitHub Pages. |
 
-Built from the [Break the Code starter app](https://github.com/samoanGuy7/Smart-App). Code was written with help from an AI coding assistant, and I tested and reviewed the changes.
+Built from the [Break the Code starter app](https://github.com/samoanGuy7/Smart-App). I designed the features (who the app is for, what goes on the pre-scan card, which flags to show), used an AI coding assistant to write parts of the code, and tested and reviewed every change with sandbox patients.
