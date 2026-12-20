@@ -20,7 +20,33 @@
     body { font-family: "Nunito", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 1.05rem; line-height: 1.55;
       color: var(--text); background: var(--bg); margin: 0; padding: 1.5rem 1rem 3rem;
       background-image: radial-gradient(900px 320px at 10% -120px, rgba(61,139,116,0.16), transparent 65%); background-repeat: no-repeat; }
-    main { max-width: 46rem; margin: 0 auto; }
+    main { max-width: 60rem; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 1rem 0 0.4rem; }
+    .topbar .identity { margin: 0; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 1rem; position: sticky; top: 0; background: var(--bg); padding: 0.5rem 0; z-index: 5; }
+    .tabs button { background: var(--panel); color: var(--brand-dark); border: 2px solid var(--line); min-height: 2.5rem; padding: 0.4rem 1rem; }
+    .tabs button[aria-selected="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .tabs .tab-quiet { margin-left: auto; }
+    .tab-panel { margin-top: 0; }
+    .hero.compact { padding: 1rem 1.4rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .hero.compact .logo { height: 2.2rem; margin: 0; }
+    .hero.compact h1 { font-size: 1.5rem; margin: 0; }
+    .hero.compact .eyebrow, .hero.compact > p.muted { display: none; }
+    .cols { display: grid; grid-template-columns: 1fr; gap: 0 1.6rem; }
+    @media (min-width: 46rem) {
+      .cols { grid-template-columns: 1fr 1fr; }
+      .questions { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.8rem; align-items: start; }
+      .questions .saved { grid-column: 1 / -1; }
+    }
+    .questions fieldset { margin: 0.4rem 0; }
+    .questions label.opt { display: inline-flex; margin: 0.2rem 0.9rem 0.2rem 0; }
+    .prep-box { background: var(--brand-soft); border-radius: 12px; padding: 0.5rem 1rem 0.7rem; }
+    .prep-box h3 { margin-top: 0.3rem; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+    .card-head p { margin: 0.1rem 0 0; }
+    button.ghost { background: var(--panel); color: var(--brand-dark); border-color: var(--line); min-height: 2.3rem; padding: 0.3rem 1rem; }
+    .next { margin-top: 0.6rem; }
+    @media print { .tabs, .topbar a, .card-head button { display: none !important; } #tab-card { display: block !important; } }
     h1, h2, h3 { letter-spacing: -0.01em; }
     h1 { font-size: 2.1rem; margin: 0 0 0.3rem; }
     h2 { font-size: 1.3rem; margin: 0 0 0.4rem; }
@@ -99,57 +125,85 @@
     <p id="loading" class="muted" hidden>Loading your record…</p>
 
     <section id="record" hidden>
-      <p id="identity" class="identity"></p>
+      <div class="topbar">
+        <p id="identity" class="identity"></p>
+        <a href="./" id="sign-out">Sign out</a>
+      </div>
+
+      <!-- Tabs: one step on screen at a time, so there's less scrolling. -->
+      <nav class="tabs" role="tablist" aria-label="Steps">
+        <button type="button" role="tab" data-tab="tab-scan" id="tab-btn-scan">1 · Your scan</button>
+        <button type="button" role="tab" data-tab="tab-prep" id="tab-btn-prep">2 · Get ready</button>
+        <button type="button" role="tab" data-tab="tab-card" id="tab-btn-card">3 · Pre-scan card</button>
+        <button type="button" role="tab" data-tab="tab-share" id="tab-btn-share">4 · Share</button>
+        <button type="button" role="tab" data-tab="tab-full" id="tab-btn-full" class="tab-quiet">Full record</button>
+      </nav>
 
       <!-- Step 1: the patient picks which scan they're having. -->
-      <section class="panel" aria-labelledby="pick-title">
-        <p class="step">Step 1</p>
+      <section class="panel tab-panel" id="tab-scan" role="tabpanel" aria-labelledby="pick-title">
         <h2 id="pick-title">What scan are you having?</h2>
+        <p class="muted">Pick one and we'll tailor your prep, questions and card to it.</p>
         <div class="chips" id="scan-picker" role="radiogroup" aria-labelledby="pick-title"></div>
       </section>
 
       <!-- Step 2: prep instructions and pre-scan questions for that scan. -->
-      <section class="panel" id="prep-panel" hidden aria-labelledby="prep-title">
-        <p class="step">Step 2</p>
-        <h2 id="prep-title">Getting ready</h2>
-        <h3>Before you arrive</h3>
-        <ul id="prep"></ul>
-        <h3>Pre-scan questions</h3>
-        <p class="note">Answer what you can ahead of time. Your answers stay in this browser and go on your card. Your sonographer will still check them with you.</p>
-        <form id="questions" class="questions" onsubmit="return false"></form>
+      <section class="panel tab-panel" id="tab-prep" role="tabpanel" hidden aria-labelledby="prep-title">
+        <div id="prep-empty" class="muted">Pick your scan in step 1 first.</div>
+        <div id="prep-panel" hidden>
+          <h2 id="prep-title">Getting ready</h2>
+          <div class="prep-box">
+            <h3>Before you arrive</h3>
+            <ul id="prep"></ul>
+          </div>
+          <h3>Pre-scan questions</h3>
+          <p class="note">Answer what you can ahead of time. Answers save as you go, stay in this browser, and go on your card. Your sonographer will still check them with you.</p>
+          <form id="questions" class="questions" onsubmit="return false"></form>
+          <p><button type="button" class="next" data-go="tab-card">See my pre-scan card →</button></p>
+        </div>
       </section>
 
       <!-- Step 3: the pre-scan card, the one screen a sonographer looks at before scanning. -->
-      <section class="panel card" aria-labelledby="card-title">
-        <p class="step">Step 3 · show this to your sonographer</p>
-        <h2 id="card-title">Pre-scan card</h2>
-        <p id="card-scan" class="muted"></p>
+      <section class="panel card tab-panel" id="tab-card" role="tabpanel" hidden aria-labelledby="card-title">
+        <div class="card-head">
+          <div>
+            <h2 id="card-title">Pre-scan card</h2>
+            <p id="card-scan" class="muted"></p>
+          </div>
+          <button type="button" class="ghost" onclick="window.print()">Print</button>
+        </div>
         <ul class="vitals" id="card-vitals"></ul>
 
         <div class="flags" id="card-flags-box">
           <h3>Things to check before scanning</h3>
           <ul id="card-flags"></ul>
-          <p class="note">These are simple reminders made from the record (for example, a name match on blood thinners). They are not medical advice. Always confirm with the patient.</p>
+          <p class="note">Simple reminders made from the record (for example, a name match on blood thinners). Not medical advice. Always confirm with the patient.</p>
         </div>
 
-        <div id="scan-record-box" hidden>
-          <h3 id="scan-record-title">From the record for this scan</h3>
-          <ul id="card-scan-record" class="checklist"></ul>
+        <div class="cols">
+          <div id="scan-record-box" hidden>
+            <h3 id="scan-record-title">From the record for this scan</h3>
+            <ul id="card-scan-record" class="checklist"></ul>
+          </div>
+          <div id="answers-box" hidden>
+            <h3>Patient's answers <span class="pill">patient-reported</span></h3>
+            <ul id="card-answers" class="checklist"></ul>
+          </div>
         </div>
 
-        <div id="answers-box" hidden>
-          <h3>Patient's answers <span class="pill">patient-reported</span></h3>
-          <ul id="card-answers" class="checklist"></ul>
+        <div class="cols">
+          <div>
+            <h3>Allergies</h3>
+            <ul id="card-allergies"></ul>
+            <h3>Current medications</h3>
+            <ul id="card-medications"></ul>
+          </div>
+          <div>
+            <h3>Active problems</h3>
+            <ul id="card-problems"></ul>
+            <h3>Surgeries and procedures in the last 2 years</h3>
+            <ul id="card-procedures"></ul>
+          </div>
         </div>
-
-        <h3>Allergies</h3>
-        <ul id="card-allergies"></ul>
-        <h3>Current medications</h3>
-        <ul id="card-medications"></ul>
-        <h3>Active problems</h3>
-        <ul id="card-problems"></ul>
-        <h3>Surgeries and procedures in the last 2 years</h3>
-        <ul id="card-procedures"></ul>
 
         <div id="staff-box" class="staff" hidden>
           <h3>For the sonographer</h3>
@@ -157,30 +211,35 @@
         </div>
       </section>
 
-      <details class="panel">
-        <summary><h2>Full record</h2></summary>
-        <h3>Latest available results</h3>
-        <p class="note">The newest result for each test. Results over a year old are marked, so old data isn't mistaken for current.</p>
-        <ul id="results"></ul>
-        <h3>All problems</h3>
-        <ul id="problems"></ul>
-        <h3>All medications</h3>
-        <ul id="medications"></ul>
-        <h3>Immunizations</h3>
-        <ul id="immunizations"></ul>
-      </details>
-
-      <section class="panel">
-        <p class="step">Step 4 · optional</p>
+      <!-- Step 4: share the card as a SMART Health Link QR code. -->
+      <section class="panel tab-panel" id="tab-share" role="tabpanel" hidden>
         <h2>Share with a QR code</h2>
-        <p class="muted">Makes a SMART Health Link for your pre-scan card: allergies, current meds, active problems, recent procedures, latest vitals, and your pre-scan answers. It is encrypted in your browser and hosted on the public SHL demo server, and the sonographer scans the QR code to see it.</p>
+        <p class="muted">Makes a SMART Health Link for your pre-scan card: your pre-scan answers, allergies, current meds, active problems, recent procedures and latest vitals. It's encrypted in your browser and hosted on the public SHL demo server. Your sonographer scans the QR code to see it.</p>
         <p><button id="share" type="button">Create health link</button></p>
         <p id="share-status" class="muted"></p>
         <textarea id="share-link" hidden readonly></textarea>
         <p id="qr" aria-label="QR code for the SMART Health Link"></p>
       </section>
 
-      <p><a href="./" id="sign-out">Sign out</a></p>
+      <!-- Everything else from the record, for anyone who wants to dig. -->
+      <section class="panel tab-panel" id="tab-full" role="tabpanel" hidden>
+        <h2>Full record</h2>
+        <div class="cols">
+          <div>
+            <h3>Latest available results</h3>
+            <p class="note">Newest result for each test. Results over a year old are marked.</p>
+            <ul id="results"></ul>
+          </div>
+          <div>
+            <h3>All problems</h3>
+            <ul id="problems"></ul>
+            <h3>All medications</h3>
+            <ul id="medications"></ul>
+            <h3>Immunizations</h3>
+            <ul id="immunizations"></ul>
+          </div>
+        </div>
+      </section>
     </section>
 
     <p id="error" class="error" hidden></p>
@@ -343,7 +402,26 @@
       fillList("immunizations", groupImmunizations(data.immunizations), data.status.immunizations, function (row) { return row; },
         "No immunizations found in the record.");
       setupScan(data);
+      document.querySelector(".hero").classList.add("compact");
+      showTab(currentScan ? "tab-card" : "tab-scan");
     }
+
+    // Shows one tab (step) and hides the others.
+    function showTab(id) {
+      Array.prototype.forEach.call(document.querySelectorAll(".tab-panel"), function (panel) {
+        panel.hidden = panel.id !== id;
+      });
+      Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (button) {
+        button.setAttribute("aria-selected", String(button.getAttribute("data-tab") === id));
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll(".tabs button, button[data-go]"), function (button) {
+      button.addEventListener("click", function () {
+        showTab(button.getAttribute("data-tab") || button.getAttribute("data-go"));
+      });
+    });
 
     // ---- Scan type picker, prep, pre-scan questions ----
     // The scan types and their questions live in scan-types.js.
@@ -381,6 +459,7 @@
           currentScan = key;
           localStorage.setItem(storageKey("scan"), key);
           setupScan(data);
+          showTab("tab-prep");
         });
         picker.appendChild(button);
       });
@@ -391,6 +470,7 @@
     function renderScan(data) {
       var scan = SCAN_TYPES[currentScan];
       document.getElementById("prep-panel").hidden = !scan;
+      document.getElementById("prep-empty").hidden = !!scan;
       document.getElementById("scan-record-box").hidden = !scan;
       document.getElementById("answers-box").hidden = !scan;
       document.getElementById("staff-box").hidden = !scan;
@@ -484,6 +564,7 @@
             var saved = answers[q.id];
             input.checked = q.kind === "choice" ? saved === option : Array.isArray(saved) && saved.indexOf(option) !== -1;
             input.addEventListener("change", function () { updateAnswer(scan, q, form); });
+            label.className = "opt";
             label.append(input, option);
             box.appendChild(label);
           });
