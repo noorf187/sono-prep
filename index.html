@@ -64,6 +64,9 @@
     .questions label { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.25rem 0; cursor: pointer; }
     .questions input[type=radio], .questions input[type=checkbox] { width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; accent-color: var(--brand); }
     .questions input[type=date], .questions input[type=text] { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 10px; width: 100%; max-width: 20rem; }
+    .questions .details { display: block; margin-top: 0.4rem; font-size: 0.92rem; color: var(--muted); }
+    .questions .details[hidden] { display: none; }
+    .questions .details input { display: block; margin-top: 0.25rem; max-width: 100%; }
     .saved { font-size: 0.88rem; color: var(--brand-dark); min-height: 1.2em; }
     .checklist { list-style: none; padding-left: 0; }
     .checklist li { padding: 0.35rem 0; border-bottom: 1px dashed var(--line); }
@@ -484,6 +487,20 @@
             label.append(input, option);
             box.appendChild(label);
           });
+          if (q.details) {
+            // Follow-up box, e.g. "When was it, and which side?" after a Yes.
+            var more = document.createElement("label");
+            more.className = "details";
+            more.hidden = !needsDetails(answers[q.id]);
+            var moreInput = document.createElement("input");
+            moreInput.type = "text";
+            moreInput.name = q.id + "_details";
+            moreInput.placeholder = q.details;
+            moreInput.value = answers[q.id + "_details"] || "";
+            moreInput.addEventListener("change", function () { updateAnswer(scan, q, form); });
+            more.append(q.details, moreInput);
+            box.appendChild(more);
+          }
         } else {
           var field = document.createElement("input");
           field.type = q.kind === "date" ? "date" : "text";
@@ -513,9 +530,29 @@
       } else {
         answers[q.id] = inputs[0].value;
       }
+      if (q.details) {
+        var detailsInput = form.querySelector('[name="' + q.id + '_details"]');
+        answers[q.id + "_details"] = detailsInput.value;
+        detailsInput.parentNode.hidden = !needsDetails(answers[q.id]);
+      }
       saveAnswers(answers);
       renderAnswers(scan);
       document.getElementById("saved-note").textContent = "Saved to your card.";
+    }
+
+    // A follow-up box only makes sense after something other than No / Never / None.
+    function needsDetails(value) {
+      var list = Array.isArray(value) ? value : (value ? [value] : []);
+      return list.some(function (v) { return ["No", "Never", "None of these", "No pain"].indexOf(v) === -1; });
+    }
+
+    // The answer as one line of text, with the follow-up details if there are any.
+    function answerText(q, answers) {
+      var value = answers[q.id];
+      if (Array.isArray(value)) value = value.join(", ");
+      if (value && q.kind === "date") value = formatDate(value);
+      var extra = q.details && needsDetails(answers[q.id]) && answers[q.id + "_details"];
+      return value ? value + (extra ? ". " + extra : "") : "";
     }
 
     // Copies the patient's answers onto the pre-scan card, marking unanswered ones.
@@ -524,9 +561,7 @@
       var list = document.getElementById("card-answers");
       list.textContent = "";
       scan.questions.forEach(function (q) {
-        var value = answers[q.id];
-        if (Array.isArray(value)) value = value.join(", ");
-        if (value && q.kind === "date") value = formatDate(value);
+        var value = answerText(q, answers);
         var li = document.createElement("li");
         li.className = value ? "found" : "none";
         var label = document.createElement("span");
@@ -746,14 +781,17 @@
           item: scan.questions.map(function (q) {
             var value = answers[q.id];
             var values = Array.isArray(value) ? value : (value ? [value] : []);
-            return { linkId: q.id, text: q.text, answer: values.map(function (v) { return { valueString: v }; }) };
+            var item = { linkId: q.id, text: q.text, answer: values.map(function (v) { return { valueString: v }; }) };
+            if (q.details && answers[q.id + "_details"] && needsDetails(value)) {
+              item.answer.push({ valueString: answers[q.id + "_details"] });
+            }
+            return item;
           })
         };
         var responseEntry = entry(response);
         extra.push(responseEntry);
         var rows = scan.questions.map(function (q) {
-          var v = answers[q.id];
-          if (Array.isArray(v)) v = v.join(", ");
+          var v = answerText(q, answers);
           return "<li><b>" + escapeHtml(q.text) + "</b> " + escapeHtml(v || "Not answered") + "</li>";
         }).join("");
         sections.unshift({
