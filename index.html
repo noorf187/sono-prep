@@ -49,7 +49,7 @@
     .card h2 { margin-top: 0; color: var(--brand-dark); }
     .vitals { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.6rem; margin: 0.6rem 0; padding: 0; list-style: none; }
     .vitals li { background: var(--brand-soft); border-radius: 12px; padding: 0.6rem 0.8rem; margin: 0; }
-    .vitals strong { display: block; font-size: 1.25rem; }
+    .vitals strong { display: block; font-size: 1.25rem; white-space: nowrap; }
     .flags { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 12px; padding: 0.7rem 1rem; margin-top: 0.9rem; }
     .flags h3 { margin-top: 0; color: var(--warn); }
     .note { font-size: 0.88rem; color: var(--muted); }
@@ -601,7 +601,7 @@
       var s = sys && sys.valueQuantity && sys.valueQuantity.value;
       var d = dia && dia.valueQuantity && dia.valueQuantity.value;
       if (s == null && d == null) return "Not recorded";
-      var unit = (sys && sys.valueQuantity.unit) || (dia && dia.valueQuantity.unit) || "mmHg";
+      var unit = ((sys && sys.valueQuantity.unit) || (dia && dia.valueQuantity.unit) || "mmHg").replace("mm[Hg]", "mmHg");
       return (s == null ? "?" : Math.round(s)) + "/" + (d == null ? "?" : Math.round(d)) + " " + unit;
     }
 
@@ -610,6 +610,7 @@
       if (!quantity || quantity.value == null) return "Not recorded";
       var unit = quantity.unit || quantity.code || "";
       if (unit.charAt(0) === "{") unit = ""; // drops UCUM placeholders like {score}
+      unit = unit.replace("mm[Hg]", "mmHg").replace("Cel", "°C");
       return roundNumber(quantity.value, digits) + (unit && !hideUnit ? " " + unit : "");
     }
 
