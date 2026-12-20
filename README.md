@@ -21,7 +21,7 @@ No accounts, settings, or installs needed.
 4. On **Authorize App Launch**, review the permissions and click **Approve**.
 5. You come back to Sono Prep. A successful launch shows the patient's name, gender, birth date and age, then the **Pre-scan card**.
 
-**Try this to confirm it works:** sign in as **Mr. Adán Portillo**. The pre-scan card should show his BMI, blood pressure, height and weight with dates, and the "Things to check before scanning" box should flag **Warfarin** as a possible blood thinner. Then click **Sign out**, sign in as **Mr. Abdul Koepp**, and check that Allergies says "No allergy records found. That doesn't mean no allergies, so ask the patient."
+**Try this to confirm it works:** sign in as **Mr. Adán Portillo**. The pre-scan card should show his BMI, blood pressure, height and weight with dates, and the "Things to check before scanning" box should flag **Warfarin** as a possible blood thinner. In Step 1, pick **Carotid**: the card's "From the record for a carotid scan" list should show his **Stroke** and **Atrial Fibrillation**, and any answers you tick in Step 2 appear on the card. Then click **Sign out**, sign in as **Mr. Abdul Koepp**, and check that Allergies says "No allergy records found. That doesn't mean no allergies, so ask the patient."
 
 To switch patients, click **Sign out** at the bottom of the page first, then sign in again and pick a different name.
 
@@ -39,7 +39,9 @@ To switch patients, click **Sign out** at the bottom of the page first, then sig
 - **Problem:** before a scan, sonographers often rely on a paper form or have to dig through the chart for the few things that matter for the scan (blood thinners, recent surgeries, body habitus, allergies).
 - **What the user can do:** sign in with their own health record and get one screen with the pre-scan card, a "things to check" list, and their full record underneath. They can also make a SMART Health Link QR code to share it.
 - **What I added beyond the starter app:**
-  - The **Pre-scan card** at the top (BMI, blood pressure, height, weight, allergies, current meds, active problems, surgeries and procedures in the last 2 years)
+  - A **scan type picker** (carotid, abdomen, pelvis, pregnancy, leg veins). Each scan type has its own prep instructions, its own pre-scan questions, and its own list of things to look for in the record. The carotid list follows the patient history items in the [SVU carotid duplex guideline](https://higherlogicdownload.s3.amazonaws.com/SVUNET/93e4ce97-295d-41d8-a606-4285fd50dd27/UploadedImages/Documents/SVU%20Guideline%20Carotid%202011.pdf): stroke/TIA, atrial fibrillation, risk factors (blood pressure, cholesterol, diabetes, heart disease, smoking, age), earlier vascular surgery, blood thinners, symptoms and side, plus a reminder to take blood pressure in both arms
+  - **Pre-scan questions** the patient can answer ahead of time. The answers go on the card, marked as patient-reported, and anything unanswered says "Ask the patient"
+  - The **Pre-scan card** (BMI, blood pressure, height, weight, allergies, current meds, active problems, surgeries and procedures in the last 2 years)
   - **"Things to check before scanning" flags:** possible blood thinners (name match on active medications), recent surgery in the last 2 years, BMI of 35 or higher, and any part of the record that couldn't load
   - **Display fixes:** blood pressure shown as systolic/diastolic, dates on every item, sensible rounding, only the newest result for each test, immunizations grouped with dose counts
   - **Accuracy fixes:** failed searches say "Couldn't load" instead of "None recorded"
@@ -101,6 +103,7 @@ So: redirect → authorization code → access token → FHIR requests for the p
 - **Synthetic data only:** all patients are generated test patients in the public SMART sandbox.
 - **No secrets:** the app is a public client with no client secret. There are no passwords, API keys or tokens in this repo or the video. fhirclient keeps the access token in the browser's `sessionStorage` for that tab only, and **Sign out** clears it.
 - **Read only:** every scope is `.read`. The app never creates, changes or deletes data.
+- **Patient answers stay in the browser:** the scan choice and pre-scan answers are saved in the browser's `localStorage` on that device only. They are never written to the FHIR server and are not in the repo.
 - **What it can't do yet:** see Future improvements below. In short, the sandbox records mostly stop around 2020, so the "last 2 years" surgery check rarely finds anything there; it doesn't check medications against a full drug database, it doesn't know which body part is being scanned, it only works with the SMART sandbox (a real hospital would need to register the app and give it a client ID), and the QR code shares the whole summary, not just the pre-scan card.
 
 ## Requirement 6: Kill the Clipboard
@@ -116,7 +119,7 @@ The app can create a **SMART Health Link** from the patient's summary. **Create 
 
 These are not built yet and are not shown as working in the app:
 
-- Share just the pre-scan card in the QR code, instead of the full summary
+- Share just the pre-scan card and the patient's answers in the QR code, instead of the full summary
 - Check medications against a real drug database instead of a name match
 - Let the patient say which body part is being scanned, so the flags can focus on that area
 - Run against a real hospital's FHIR server (needs app registration and a client ID from that hospital)
@@ -130,6 +133,7 @@ These are not built yet and are not shown as working in the app:
 | `index.html` | Redirect target after sign-in. Runs `FHIR.oauth2.ready()`, loads the data, and shows the pre-scan card, full record and SMART Health Link. |
 | `launch.html` | Starts the SMART standalone patient launch with `FHIR.oauth2.authorize()`. |
 | `launch/launch.html` | Optional: pick a patient from the full sandbox patient browser. |
+| `scan-types.js` | The scan types: prep, pre-scan questions, and what to look for in the record for each scan. |
 | `health.html` | Static hosting check. |
 | `.nojekyll` | Serves the files as-is on GitHub Pages. |
 

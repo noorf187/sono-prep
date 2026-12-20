@@ -54,6 +54,30 @@
     .flags h3 { margin-top: 0; color: var(--warn); }
     .note { font-size: 0.88rem; color: var(--muted); }
     #qr { display: none; margin-top: 0.75rem; }
+    .step { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.74rem; font-weight: 700; color: var(--brand); margin: 0 0 0.2rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+    .chips button { background: var(--panel); color: var(--brand-dark); border: 2px solid var(--line); font-weight: 600; }
+    .chips button[aria-checked="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .chips button[aria-checked="true"]::before { content: "✓ "; }
+    .questions fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 0.6rem 0.9rem 0.8rem; margin: 0.6rem 0; }
+    .questions legend { font-weight: 700; padding: 0 0.3rem; }
+    .questions label { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.25rem 0; cursor: pointer; }
+    .questions input[type=radio], .questions input[type=checkbox] { width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; accent-color: var(--brand); }
+    .questions input[type=date], .questions input[type=text] { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 10px; width: 100%; max-width: 20rem; }
+    .saved { font-size: 0.88rem; color: var(--brand-dark); min-height: 1.2em; }
+    .checklist { list-style: none; padding-left: 0; }
+    .checklist li { padding: 0.35rem 0; border-bottom: 1px dashed var(--line); }
+    .checklist li:last-child { border-bottom: 0; }
+    .checklist .label { font-weight: 700; display: block; }
+    .found::before { content: "● "; color: var(--warn); }
+    .none::before { content: "○ "; color: var(--muted); }
+    .pill { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0 0.5rem; border-radius: 999px; background: var(--brand-soft); color: var(--brand-dark); vertical-align: middle; }
+    .staff { border-left: 4px solid var(--brand); background: var(--brand-soft); border-radius: 8px; padding: 0.4rem 0.9rem 0.6rem; margin-top: 1rem; }
+    details.panel summary { cursor: pointer; list-style: none; }
+    details.panel summary h2 { display: inline; }
+    details.panel summary::after { content: " ▾ show"; color: var(--brand); font-size: 0.9rem; }
+    details.panel[open] summary::after { content: " ▴ hide"; }
+    @media print { .hero, #scan-picker, #prep-panel, details, .panel:not(.card), #sign-out { display: none !important; } body { background: #fff; } }
   </style>
 </head>
 <body>
@@ -74,15 +98,45 @@
     <section id="record" hidden>
       <p id="identity" class="identity"></p>
 
-      <!-- The pre-scan card: the one screen a sonographer looks at before scanning. -->
+      <!-- Step 1: the patient picks which scan they're having. -->
+      <section class="panel" aria-labelledby="pick-title">
+        <p class="step">Step 1</p>
+        <h2 id="pick-title">What scan are you having?</h2>
+        <div class="chips" id="scan-picker" role="radiogroup" aria-labelledby="pick-title"></div>
+      </section>
+
+      <!-- Step 2: prep instructions and pre-scan questions for that scan. -->
+      <section class="panel" id="prep-panel" hidden aria-labelledby="prep-title">
+        <p class="step">Step 2</p>
+        <h2 id="prep-title">Getting ready</h2>
+        <h3>Before you arrive</h3>
+        <ul id="prep"></ul>
+        <h3>Pre-scan questions</h3>
+        <p class="note">Answer what you can ahead of time. Your answers stay in this browser and go on your card. Your sonographer will still check them with you.</p>
+        <form id="questions" class="questions" onsubmit="return false"></form>
+      </section>
+
+      <!-- Step 3: the pre-scan card, the one screen a sonographer looks at before scanning. -->
       <section class="panel card" aria-labelledby="card-title">
+        <p class="step">Step 3 · show this to your sonographer</p>
         <h2 id="card-title">Pre-scan card</h2>
+        <p id="card-scan" class="muted"></p>
         <ul class="vitals" id="card-vitals"></ul>
 
         <div class="flags" id="card-flags-box">
           <h3>Things to check before scanning</h3>
           <ul id="card-flags"></ul>
           <p class="note">These are simple reminders made from the record (for example, a name match on blood thinners). They are not medical advice. Always confirm with the patient.</p>
+        </div>
+
+        <div id="scan-record-box" hidden>
+          <h3 id="scan-record-title">From the record for this scan</h3>
+          <ul id="card-scan-record" class="checklist"></ul>
+        </div>
+
+        <div id="answers-box" hidden>
+          <h3>Patient's answers <span class="pill">patient-reported</span></h3>
+          <ul id="card-answers" class="checklist"></ul>
         </div>
 
         <h3>Allergies</h3>
@@ -93,22 +147,28 @@
         <ul id="card-problems"></ul>
         <h3>Surgeries and procedures in the last 2 years</h3>
         <ul id="card-procedures"></ul>
+
+        <div id="staff-box" class="staff" hidden>
+          <h3>For the sonographer</h3>
+          <ul id="card-staff"></ul>
+        </div>
       </section>
 
-      <section class="panel">
-      <h2>Full record</h2>
-      <h3>Latest available results</h3>
-      <p class="note">The newest result for each test. Results over a year old are marked, so old data isn't mistaken for current.</p>
-      <ul id="results"></ul>
-      <h3>All problems</h3>
-      <ul id="problems"></ul>
-      <h3>All medications</h3>
-      <ul id="medications"></ul>
-      <h3>Immunizations</h3>
-      <ul id="immunizations"></ul>
-      </section>
+      <details class="panel">
+        <summary><h2>Full record</h2></summary>
+        <h3>Latest available results</h3>
+        <p class="note">The newest result for each test. Results over a year old are marked, so old data isn't mistaken for current.</p>
+        <ul id="results"></ul>
+        <h3>All problems</h3>
+        <ul id="problems"></ul>
+        <h3>All medications</h3>
+        <ul id="medications"></ul>
+        <h3>Immunizations</h3>
+        <ul id="immunizations"></ul>
+      </details>
 
       <section class="panel">
+        <p class="step">Step 4 · optional</p>
         <h2>Share with a QR code</h2>
         <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
         <p><button id="share" type="button">Create health link</button></p>
@@ -122,6 +182,7 @@
 
     <p id="error" class="error" hidden></p>
   </main>
+  <script src="./scan-types.js"></script>
   <script>
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
@@ -278,6 +339,203 @@
       fillList("medications", sortNewest(data.medications, medDate), data.status.medications, medicationLine, "No medications found in the record.");
       fillList("immunizations", groupImmunizations(data.immunizations), data.status.immunizations, function (row) { return row; },
         "No immunizations found in the record.");
+      setupScan(data);
+    }
+
+    // ---- Scan type picker, prep, pre-scan questions ----
+    // The scan types and their questions live in scan-types.js.
+    // The patient's choice and answers are saved in this browser only
+    // (localStorage), never written back to the health record.
+
+    var currentScan = null;
+
+    function storageKey(kind) {
+      var id = summary && summary.patient && summary.patient.id || "unknown";
+      return "sonoprep:" + kind + ":" + id + (kind === "answers" ? ":" + currentScan : "");
+    }
+
+    function loadAnswers() {
+      try { return JSON.parse(localStorage.getItem(storageKey("answers")) || "{}"); } catch (e) { return {}; }
+    }
+
+    function saveAnswers(answers) {
+      localStorage.setItem(storageKey("answers"), JSON.stringify(answers));
+    }
+
+    // Draws the scan buttons and restores the last scan this patient picked.
+    function setupScan(data) {
+      var picker = document.getElementById("scan-picker");
+      picker.textContent = "";
+      currentScan = localStorage.getItem(storageKey("scan"));
+      if (!SCAN_TYPES[currentScan]) currentScan = null;
+      Object.keys(SCAN_TYPES).forEach(function (key) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("role", "radio");
+        button.setAttribute("aria-checked", String(key === currentScan));
+        button.textContent = SCAN_TYPES[key].label;
+        button.addEventListener("click", function () {
+          currentScan = key;
+          localStorage.setItem(storageKey("scan"), key);
+          setupScan(data);
+        });
+        picker.appendChild(button);
+      });
+      renderScan(data);
+    }
+
+    // Shows the prep, questions and scan-specific card sections for the picked scan.
+    function renderScan(data) {
+      var scan = SCAN_TYPES[currentScan];
+      document.getElementById("prep-panel").hidden = !scan;
+      document.getElementById("scan-record-box").hidden = !scan;
+      document.getElementById("answers-box").hidden = !scan;
+      document.getElementById("staff-box").hidden = !scan;
+      document.getElementById("card-scan").textContent = scan
+        ? "Scan: " + scan.label
+        : "Pick your scan in Step 1 to add scan-specific checks and your answers to this card.";
+      if (!scan) return;
+
+      fillList("prep", scan.prep, true, function (t) { return t; }, "");
+      document.getElementById("scan-record-title").textContent = "From the record for a " + scan.short.toLowerCase() + " scan";
+      renderRecordChecks(scan, data);
+      renderQuestions(scan, data);
+      renderAnswers(scan);
+      fillList("card-staff", scan.staff, true, function (t) { return t; }, "");
+    }
+
+    // For each thing this scan cares about, looks in the FHIR data we already
+    // loaded and shows what it found, or "Not in the record, ask the patient".
+    function renderRecordChecks(scan, data) {
+      var list = document.getElementById("card-scan-record");
+      list.textContent = "";
+      scan.record.forEach(function (check) {
+        var result = recordCheck(check, data);
+        var li = document.createElement("li");
+        li.className = result.found.length ? "found" : "none";
+        var label = document.createElement("span");
+        label.className = "label";
+        label.textContent = check.label;
+        li.appendChild(label);
+        li.append(result.ok
+          ? (result.found.length ? result.found.join("; ") : "Not in the record. Ask the patient.")
+          : "Couldn't load this part of the record. Ask the patient.");
+        list.appendChild(li);
+      });
+    }
+
+    // Returns { ok, found: [text...] } for one check from scan-types.js.
+    function recordCheck(check, data) {
+      if (check.type === "age") {
+        return { ok: true, found: data.patient.birthDate ? [formatAge(data.patient.birthDate)] : [] };
+      }
+      if (check.type === "observation") {
+        var obs = newestWithCode(data.observations, check.code);
+        var value = obs && (codeText(obs.valueCodeableConcept) || (obs.valueQuantity && quantityText(obs.valueQuantity, null)));
+        return { ok: data.status.results, found: value ? [value + " (" + formatDate(obsDate(obs)) + ")"] : [] };
+      }
+      if (check.type === "condition") {
+        var conds = sortNewest(data.problems, conditionDate).filter(function (c) { return check.match.test(codeText(c.code)); });
+        return { ok: data.status.problems, found: conds.map(function (c) {
+          var status = clinicalStatus(c);
+          return codeText(c.code) + (status ? " (" + status + ")" : "") + (conditionDate(c) ? ", since " + formatDate(conditionDate(c)) : "");
+        }) };
+      }
+      if (check.type === "procedure") {
+        var cutoff = null;
+        if (check.recentDays) { cutoff = new Date(); cutoff.setDate(cutoff.getDate() - check.recentDays); }
+        var procs = sortNewest(data.procedures, procedureDate).filter(function (p) {
+          if (!check.match.test(codeText(p.code))) return false;
+          return !cutoff || (procedureDate(p) && toDate(procedureDate(p)) >= cutoff);
+        });
+        return { ok: data.status.procedures, found: procs.slice(0, 5).map(function (p) {
+          return codeText(p.code) + (procedureDate(p) ? ", " + formatDate(procedureDate(p)) : "");
+        }) };
+      }
+      if (check.type === "medication") {
+        var meds = data.medications.filter(function (m) { return check.match.test(medicationName(m)); });
+        return { ok: data.status.medications, found: meds.map(function (m) {
+          return medicationName(m) + " (" + (m.status || "status not recorded") + ")";
+        }) };
+      }
+      return { ok: true, found: [] };
+    }
+
+    // Builds the question form. Every change is saved straight away.
+    function renderQuestions(scan, data) {
+      var form = document.getElementById("questions");
+      form.textContent = "";
+      var answers = loadAnswers();
+      scan.questions.forEach(function (q) {
+        var box = document.createElement("fieldset");
+        var legend = document.createElement("legend");
+        legend.textContent = q.text;
+        box.appendChild(legend);
+        if (q.kind === "choice" || q.kind === "multi") {
+          q.options.forEach(function (option) {
+            var label = document.createElement("label");
+            var input = document.createElement("input");
+            input.type = q.kind === "choice" ? "radio" : "checkbox";
+            input.name = q.id;
+            input.value = option;
+            var saved = answers[q.id];
+            input.checked = q.kind === "choice" ? saved === option : Array.isArray(saved) && saved.indexOf(option) !== -1;
+            input.addEventListener("change", function () { updateAnswer(scan, q, form); });
+            label.append(input, option);
+            box.appendChild(label);
+          });
+        } else {
+          var field = document.createElement("input");
+          field.type = q.kind === "date" ? "date" : "text";
+          field.name = q.id;
+          field.setAttribute("aria-label", q.text);
+          field.value = answers[q.id] || "";
+          field.addEventListener("change", function () { updateAnswer(scan, q, form); });
+          box.appendChild(field);
+        }
+        form.appendChild(box);
+      });
+      var saved = document.createElement("p");
+      saved.className = "saved";
+      saved.id = "saved-note";
+      saved.setAttribute("aria-live", "polite");
+      form.appendChild(saved);
+    }
+
+    function updateAnswer(scan, q, form) {
+      var answers = loadAnswers();
+      var inputs = Array.prototype.slice.call(form.querySelectorAll('[name="' + q.id + '"]'));
+      if (q.kind === "multi") {
+        answers[q.id] = inputs.filter(function (i) { return i.checked; }).map(function (i) { return i.value; });
+      } else if (q.kind === "choice") {
+        var picked = inputs.filter(function (i) { return i.checked; })[0];
+        answers[q.id] = picked ? picked.value : "";
+      } else {
+        answers[q.id] = inputs[0].value;
+      }
+      saveAnswers(answers);
+      renderAnswers(scan);
+      document.getElementById("saved-note").textContent = "Saved to your card.";
+    }
+
+    // Copies the patient's answers onto the pre-scan card, marking unanswered ones.
+    function renderAnswers(scan) {
+      var answers = loadAnswers();
+      var list = document.getElementById("card-answers");
+      list.textContent = "";
+      scan.questions.forEach(function (q) {
+        var value = answers[q.id];
+        if (Array.isArray(value)) value = value.join(", ");
+        if (value && q.kind === "date") value = formatDate(value);
+        var li = document.createElement("li");
+        li.className = value ? "found" : "none";
+        var label = document.createElement("span");
+        label.className = "label";
+        label.textContent = q.text;
+        li.appendChild(label);
+        li.append(value || "Not answered yet. Ask the patient.");
+        list.appendChild(li);
+      });
     }
 
     // The 4 quick numbers at the top of the card: BMI, blood pressure,
