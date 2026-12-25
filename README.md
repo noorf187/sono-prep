@@ -5,6 +5,7 @@
 Sono Prep is a patient-facing SMART on FHIR app. The patient signs in to the SMART Health IT R4 sandbox, and the app turns their record into one "pre-scan card": BMI, blood pressure, height and weight with dates, allergies, active medication orders, active problems, recent surgeries, and a short list of things for the sonographer to check (like a blood thinner or a recent surgery). Built for HL7 Break the Code, Fall 2026.
 
 - **Live app:** https://noorf187.github.io/sono-prep/
+- **Demo video:** https://youtu.be/Pdtw3eCzF5c
 
 All data is synthetic test data from the SMART sandbox.
 
