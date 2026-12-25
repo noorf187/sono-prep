@@ -1,8 +1,8 @@
 # Sono Prep
 
-**A pre-scan summary a patient shares with their sonographer before an ultrasound.**
+**A pre-scan card a patient shares with their sonographer before an ultrasound.**
 
-Sono Prep is a patient-facing SMART on FHIR app. The patient signs in to the SMART Health IT R4 sandbox, and the app turns their record into one "pre-scan card": BMI, blood pressure, height and weight with dates, allergies, current medications, active problems, recent surgeries, and a short list of things for the sonographer to check (like a blood thinner or a recent surgery). Built for HL7 Break the Code, Fall 2026.
+Sono Prep is a patient-facing SMART on FHIR app. The patient signs in to the SMART Health IT R4 sandbox, and the app turns their record into one "pre-scan card": BMI, blood pressure, height and weight with dates, allergies, active medication orders, active problems, recent surgeries, and a short list of things for the sonographer to check (like a blood thinner or a recent surgery). Built for HL7 Break the Code, Fall 2026.
 
 - **Live app:** https://noorf187.github.io/sono-prep/
 
@@ -20,7 +20,7 @@ No accounts, settings, or installs needed.
 4. On **Authorize App Launch**, review the permissions and click **Approve**.
 5. You come back to Sono Prep. A successful launch shows the patient's name, gender, birth date and age, then the question **"What scan are you having?"** (or the **Pre-scan card**, if you already picked a scan for that patient in this browser).
 
-**Try this to confirm it works:** sign in as **Mr. Adán Portillo**, pick **Carotid**, then open tab **3 · Pre-scan card**. It should show his BMI, blood pressure, height and weight with dates, and the "Things to check before scanning" box should flag **Warfarin** as a possible blood thinner. The "From the record for a carotid scan" list should show his **Stroke** and **Atrial Fibrillation**, and any answers you tick in tab 2 appear on the card. Then click **Sign out**, sign in as **Mr. Abdul Koepp**, and check that Allergies says "No allergy records found. That doesn't mean no allergies, so ask the patient."
+**Try this to confirm it works:** sign in as **Mr. Adán Portillo**, pick **Carotid**, then open tab **3 · Pre-scan card**. It should show his BMI, blood pressure, height and weight with dates, and the "Things to check before scanning" box should flag **Warfarin** as a possible blood thinner. The "From the health record (only what matters for a carotid scan)" list should show his **Stroke** and **Atrial Fibrillation**, and any answers you give in tab **2 · Pre-scan questions** appear on the card. Then click **Sign out**, sign in as **Mr. Abdul Koepp**, and check that Allergies says "No allergy records found. That doesn't mean no allergies, so ask the patient."
 
 To switch patients, click **Sign out** at the top right first, then sign in again and pick a different name.
 
@@ -40,9 +40,9 @@ To switch patients, click **Sign out** at the top right first, then sign in agai
 - **What I added beyond the starter app:**
   - A **scan type picker** (carotid, abdomen, pelvis, pregnancy, leg veins). Each scan type has its own prep instructions, its own pre-scan questions, and its own list of things to look for in the record. The carotid list follows the patient history items in the [SVU carotid duplex guideline](https://higherlogicdownload.s3.amazonaws.com/SVUNET/93e4ce97-295d-41d8-a606-4285fd50dd27/UploadedImages/Documents/SVU%20Guideline%20Carotid%202011.pdf): stroke/TIA, atrial fibrillation, risk factors (blood pressure, cholesterol, diabetes, heart disease, smoking, age), earlier vascular surgery, blood thinners, symptoms and side, plus a reminder to take blood pressure in both arms
   - **Pre-scan questions** the patient can answer ahead of time. The answers go on the card, marked as patient-reported, and anything unanswered goes in a "Not answered yet, so ask the patient about" box
-  - The **Pre-scan card** (BMI, blood pressure, height, weight, allergies, current meds, active problems, surgeries and procedures in the last 2 years)
+  - The **Pre-scan card** (BMI, blood pressure, height, weight, allergies, active medication orders, active problems, surgeries and procedures in the last 2 years)
   - **"Things to check before scanning" flags:** possible blood thinners (name match on active medications), recent surgery in the last 2 years, BMI of 35 or higher, and any part of the record that couldn't load
-  - **Display fixes:** blood pressure shown as systolic/diastolic, dates on every item, sensible rounding, only the newest result for each test, immunizations grouped with dose counts
+  - **Display fixes:** blood pressure shown as systolic/diastolic, dates on every item, sensible rounding, only the newest result for each test, immunizations grouped with dose counts, and the full record grouped with active items first
   - **Accuracy fixes:** failed searches say "Couldn't load" instead of "None recorded"
   - New scope `patient/Procedure.read` to get surgeries
 
@@ -108,13 +108,13 @@ So: redirect → authorization code → access token → FHIR requests for the p
 - **No secrets:** the app is a public client with no client secret. There are no passwords, API keys or tokens in this repo or the video. fhirclient keeps the access token in the browser's `sessionStorage` for that tab only, and **Sign out** clears it.
 - **Read only:** every scope is `.read`. The app never creates, changes or deletes data.
 - **Patient answers stay in the browser:** the scan choice and pre-scan answers are saved in the browser's `localStorage` on that device only. They are never written to the FHIR server and are not in the repo.
-- **What it can't do yet:** see Future improvements below. In short, the sandbox records mostly stop around 2020, so the "last 2 years" surgery check rarely finds anything there; it doesn't check medications against a full drug database, it doesn't know which body part is being scanned, it only works with the SMART sandbox (a real hospital would need to register the app and give it a client ID), and the QR code shares the whole summary, not just the pre-scan card.
+- **What it can't do yet:** see Future improvements below. In short, the sandbox records mostly stop around 2020, so the "last 2 years" surgery check rarely finds anything there, it doesn't check medications against a full drug database, it doesn't know which body part had a recent surgery, and it only works with the SMART sandbox (a real hospital would need to register the app and give it a client ID).
 
 ## Requirement 6: Kill the Clipboard
 
-The app can share the pre-scan card as a **SMART Health Link**. In Step 4, **Create health link** builds a FHIR `document` Bundle (a Composition plus the resources it points to), encrypts it in the browser with a random key, hosts the encrypted file on the public SHL demo server (`api.vaxx.link`), and shows a QR code. The key is only in the link, so the server can't read the data.
+The app can share the pre-scan card as a **SMART Health Link**. In tab **4 · Share**, **Create health link** builds a FHIR `document` Bundle (a Composition plus the resources it points to), encrypts it in the browser with a random key, hosts the encrypted file on the public SHL demo server (`api.vaxx.link`), and shows a QR code. The key is only in the link, so the server can't read the data.
 
-- **What it shares:** the pre-scan card. That means the patient's pre-scan answers for the picked scan (as a QuestionnaireResponse, plus a readable list), allergies, current medications, active problems, procedures in the last 2 years, and the latest BMI, height, weight and blood pressure.
+- **What it shares:** the pre-scan card. That means the patient's answers for the picked scan (as a QuestionnaireResponse, plus a readable list), allergies, active medication orders, active problems, procedures in the last 2 years, and the latest BMI, height, weight and blood pressure.
 - **What the person scanning sees:** a web page (viewer.tcpdev.org) with the patient's name and birth date and a section for each of those, with dates.
 - **How it cuts down on paperwork:** instead of filling in a clipboard form at check-in, the patient answers the pre-scan questions at home, shows the QR code, and the sonographer sees the answers and the relevant record in one place. The sonographer still confirms everything with the patient.
 - **What works now:** picking a scan, answering the questions, creating the link and QR code, and opening it in the viewer. **Planned:** see Future improvements.
@@ -126,7 +126,7 @@ These are not built yet and are not shown as working in the app:
 - Let the sonographer send updated answers back to the patient's record (right now the app is read-only)
 - Make the health link expire after the appointment, to protect the patient's privacy (right now it doesn't expire)
 - Check medications against a real drug database instead of a name match
-- Let the patient say which body part is being scanned, so the flags can focus on that area
+- Match recent surgeries to the area being scanned, so the flags can focus on that area
 - Run against a real hospital's FHIR server (needs app registration and a client ID from that hospital)
 
 ---
@@ -140,6 +140,7 @@ These are not built yet and are not shown as working in the app:
 | `launch/launch.html` | Optional: pick a patient from the full sandbox patient browser. |
 | `demo-patients.js` | The 10 synthetic patients shown on the sandbox login page. |
 | `scan-types.js` | The scan types: prep, pre-scan questions, and what to look for in the record for each scan. |
+| `pages.css` | Look of the small pages (sign-in, patient picker, health check). |
 | `health.html` | Static hosting check. |
 | `.nojekyll` | Serves the files as-is on GitHub Pages. |
 

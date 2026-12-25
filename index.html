@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sono Prep | Pre-scan summary</title>
+  <title>Sono Prep | Pre-scan card</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <link rel="icon" href="./assets/favicon.png">
@@ -36,7 +36,7 @@
     @media (min-width: 46rem) {
       .cols { grid-template-columns: 1fr 1fr; }
       .questions { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.8rem; }
-      .questions .saved { grid-column: 1 / -1; }
+      .questions .saved { grid-column: 1 / -1; } .group table { table-layout: fixed; }
     }
     .questions fieldset { margin: 0.4rem 0; }
     .questions label.opt { display: inline-flex; margin: 0.2rem 0.9rem 0.2rem 0; }
@@ -64,7 +64,7 @@
     .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.74rem; font-weight: 700; color: var(--brand); margin: 0 0 0.3rem; }
     .hero { background: linear-gradient(140deg, #ffffff 0%, var(--brand-soft) 100%); border: 1px solid var(--line); border-radius: 24px; padding: 1.8rem 1.6rem; box-shadow: 0 14px 34px rgba(15,60,70,0.07); }
     .hero p { margin: 0.4rem 0 0; }
-    .logo { height: 3rem; width: auto; display: block; margin: 0 0 0.6rem -0.3rem; mix-blend-mode: multiply; }
+    .logo { height: 3rem; width: auto; display: block; margin: 0 0 0.6rem; mix-blend-mode: multiply; }
     .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem 1.3rem; box-shadow: 0 1px 2px rgba(15,60,70,0.04), 0 10px 24px rgba(15,60,70,0.05); }
     .error { color: var(--err); }
     .muted { color: var(--muted); }
@@ -111,7 +111,7 @@
     .ask li { margin: 0; padding: 0.05rem 0.6rem; border-radius: 999px; background: var(--bg); }
     .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0.7rem; margin-top: 1.1rem; }
     .tile { border: 1px solid var(--line); border-radius: 12px; padding: 0.6rem 0.9rem 0.8rem; font-size: 0.97rem; }
-    .tile h3, .staff h3 { margin-top: 0; }
+    .tile h3, .staff h3 { margin-top: 0; } .group { border: 1px solid var(--line); border-radius: 12px; padding: 0.5rem 0.9rem 0.3rem; margin-top: 0.6rem; } .group h4 { margin: 0; color: var(--brand-dark); } .group table { width: 100%; border-collapse: collapse; font-size: 0.94rem; } .group td { padding: 0.35rem 0.7rem 0.35rem 0; border-top: 1px solid var(--line); vertical-align: top; } .group td:nth-child(2):not(:last-child) { font-weight: 700; width: 29%; } .group td:last-child { width: 7rem; } .group td:last-child { padding-right: 0; text-align: right; white-space: nowrap; color: var(--muted); font-size: 0.88rem; } .group .old { white-space: nowrap; } .group .history { white-space: pre-line; } .group td .old { display: table; margin: 0.1rem 0 0 auto; }
     .vitals .no-vitals { grid-column: 1 / -1; color: var(--muted); }
     .pill { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0 0.5rem; border-radius: 999px; background: var(--brand-soft); color: var(--brand-dark); vertical-align: middle; }
     .staff { border-left: 4px solid var(--brand); background: var(--brand-soft); border-radius: 8px; padding: 0.7rem 0.9rem 0.7rem; margin-top: 1rem; }
@@ -125,12 +125,12 @@
 <body>
   <main>
     <header class="hero">
-      <img class="logo" src="./assets/sonoassist-logo.png" alt="SonoAssist">
+      <img class="logo" src="./assets/logo.png" alt="">
       <p class="eyebrow">SMART on FHIR · patient app</p>
       <h1>Sono Prep</h1>
-      <p class="muted">A pre-scan summary you share with your sonographer before your ultrasound.</p>
+      <p class="muted">A pre-scan card you share with your sonographer before your ultrasound.</p>
       <div id="signed-out">
-        <p>Sign in with your health record. Sono Prep builds a one-screen pre-scan card for your sonographer and can make a QR code you show at check-in.</p>
+        <p>Sign in with your health record. Sono Prep builds the card from your record and your answers, and makes a QR code you show at check-in.</p>
         <p style="margin-top:1rem"><a class="button-link" href="./launch.html">Sign in</a></p>
       </div>
     </header>
@@ -146,7 +146,7 @@
       <!-- Tabs: one step on screen at a time, so there's less scrolling. -->
       <nav class="tabs" role="tablist" aria-label="Steps">
         <button type="button" role="tab" data-tab="tab-scan" id="tab-btn-scan">1 · Your scan</button>
-        <button type="button" role="tab" data-tab="tab-prep" id="tab-btn-prep">2 · Get ready</button>
+        <button type="button" role="tab" data-tab="tab-prep" id="tab-btn-prep">2 · Pre-scan questions</button>
         <button type="button" role="tab" data-tab="tab-card" id="tab-btn-card">3 · Pre-scan card</button>
         <button type="button" role="tab" data-tab="tab-share" id="tab-btn-share">4 · Share</button>
         <button type="button" role="tab" data-tab="tab-full" id="tab-btn-full" class="tab-quiet">Full record</button>
@@ -161,15 +161,15 @@
 
       <!-- Step 2: prep instructions and pre-scan questions for that scan. -->
       <section class="panel tab-panel" id="tab-prep" role="tabpanel" hidden aria-labelledby="prep-title">
-        <div id="prep-empty" class="muted">Pick your scan in step 1 first.</div>
+        <div id="prep-empty" class="muted">Pick your scan in tab 1 first.</div>
         <div id="prep-panel" hidden>
-          <h2 id="prep-title">Getting ready</h2>
+          <h2 id="prep-title">Pre-scan questions</h2>
           <div class="prep-box">
             <h3>Before you arrive</h3>
             <ul id="prep"></ul>
           </div>
           <div class="q-head">
-            <h3>Pre-scan questions</h3>
+            <h3>Your answers</h3>
             <span id="q-count" class="pill" aria-live="polite"></span>
           </div>
           <div class="bar" aria-hidden="true"><span id="q-bar"></span></div>
@@ -193,12 +193,12 @@
         <div class="flags" id="card-flags-box">
           <h3>⚠ Things to check before scanning</h3>
           <ul id="card-flags"></ul>
-          <p class="note">Simple reminders from a name match on the record. Not medical advice. Always confirm with the patient.</p>
+          <p class="note">These flags come from the health record, not the patient's answers. They can miss things, so always confirm with the patient.</p>
         </div>
 
         <div class="cols">
           <div id="scan-record-box" hidden>
-            <h3 id="scan-record-title">From the record for this scan</h3>
+            <h3 id="scan-record-title">From the health record</h3>
             <div id="card-scan-record"></div>
           </div>
           <div id="answers-box" hidden>
@@ -222,8 +222,8 @@
 
       <!-- Step 4: share the card as a SMART Health Link QR code. -->
       <section class="panel tab-panel" id="tab-share" role="tabpanel" hidden>
-        <h2>Share with a QR code</h2>
-        <p class="muted">Makes a SMART Health Link for your pre-scan card: your pre-scan answers, allergies, current meds, active problems, recent procedures and latest vitals. It's encrypted in your browser and hosted on the public SHL demo server. Your sonographer scans the QR code to see it.</p>
+        <h2>Share your pre-scan card</h2>
+        <p class="muted">Makes a SMART Health Link for your pre-scan card: your answers, allergies, active medication orders, active problems, surgeries and procedures from the last 2 years, and latest vital signs. It's encrypted in your browser and hosted on the public SHL demo server. Your sonographer scans the QR code to see it.</p>
         <p><button id="share" type="button">Create health link</button></p>
         <p id="share-status" class="muted"></p>
         <textarea id="share-link" hidden readonly></textarea>
@@ -235,17 +235,17 @@
         <h2>Full record</h2>
         <div class="cols">
           <div>
-            <h3>Latest available results</h3>
+            <h3>Latest results</h3>
             <p class="note">Newest result for each test. Results over a year old are marked.</p>
-            <ul id="results"></ul>
+            <div id="results"></div>
           </div>
           <div>
-            <h3>All problems</h3>
-            <ul id="problems"></ul>
-            <h3>All medications</h3>
-            <ul id="medications"></ul>
+            <h3>Problems</h3>
+            <div id="problems"></div>
+            <h3>Medications</h3>
+            <div id="medications"></div>
             <h3>Immunizations</h3>
-            <ul id="immunizations"></ul>
+            <div id="immunizations"></div>
           </div>
         </div>
       </section>
@@ -399,8 +399,8 @@
         formatAge(patient.birthDate)
       ].join(" · "));
 
-      var activeMeds = data.medications.filter(function (med) { return med.status === "active"; });
-      var activeProblems = data.problems.filter(isActiveCondition);
+      var activeMeds = sortNewest(data.medications, medDate).filter(function (med) { return med.status === "active"; });
+      var activeProblems = sortNewest(data.problems, conditionDate).filter(isActiveCondition);
       var twoYearsAgo = new Date();
       twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2);
       var recentProcedures = sortNewest(data.procedures, procedureDate).filter(function (proc) {
@@ -420,11 +420,11 @@
       fillList("card-procedures", recentProcedures, data.status.procedures, procedureLine,
         "No procedures in the last 2 years found in the record.");
 
-      fillList("results", data.results, data.status.results, resultLine, "No results found in the record.");
-      fillList("problems", sortNewest(data.problems, conditionDate), data.status.problems, conditionLine, "No problems found in the record.");
-      fillList("medications", sortNewest(data.medications, medDate), data.status.medications, medicationLine, "No medications found in the record.");
-      fillList("immunizations", groupImmunizations(data.immunizations), data.status.immunizations, function (row) { return row; },
-        "No immunizations found in the record.");
+      // Full record tab: grouped tables, active items first (see fillGroups).
+      fillGroups("results", resultGroups(data.results), data.status.results, "No results found in the record.");
+      fillGroups("problems", problemGroups(data.problems), data.status.problems, "No problems found in the record.");
+      fillGroups("medications", medicationGroups(data.medications), data.status.medications, "No medications found in the record.");
+      fillGroups("immunizations", immunizationGroups(data.immunizations), data.status.immunizations, "No immunizations found in the record.");
       setupScan(data);
       document.querySelector(".hero").classList.add("compact");
       showTab(currentScan ? "tab-card" : "tab-scan");
@@ -504,11 +504,11 @@
       document.getElementById("staff-box").hidden = !scan;
       document.getElementById("card-scan").textContent = scan
         ? "Scan: " + scan.label
-        : "Pick your scan in Step 1 to add scan-specific checks and your answers to this card.";
+        : "Pick your scan in tab 1 to add scan-specific checks and your answers to this card.";
       if (!scan) return;
 
       fillList("prep", scan.prep, true, function (t) { return t; }, "");
-      document.getElementById("scan-record-title").textContent = "From the record for a " + scan.short.toLowerCase() + " scan";
+      document.getElementById("scan-record-title").textContent = "From the health record (only what matters for " + scanPhrase(scan) + ")";
       renderRecordChecks(scan, data);
       renderQuestions(scan, data);
       renderAnswers(scan);
@@ -520,7 +520,7 @@
     function renderRecordChecks(scan, data) {
       var rows = scan.record.map(function (check) {
         var result = recordCheck(check, data);
-        return { label: check.label, value: result.found.join("; "), failed: !result.ok };
+        return { label: check.label, value: result.found.join("; "), failed: !result.ok, when: result.when };
       });
       fillFacts("card-scan-record", rows, "Not in the record, so ask the patient about");
     }
@@ -566,7 +566,7 @@
       if (check.type === "observation") {
         var obs = newestWithCode(data.observations, check.code);
         var value = obs && (codeText(obs.valueCodeableConcept) || (obs.valueQuantity && quantityText(obs.valueQuantity, null)));
-        return { ok: data.status.results, found: value ? [value + " (" + formatDate(obsDate(obs)) + ")"] : [] };
+        return { ok: data.status.results, found: value ? [value + ", " + formatDate(obsDate(obs))] : [], when: obs && obsDate(obs) };
       }
       if (check.type === "condition") {
         var conds = sortNewest(data.problems, conditionDate).filter(function (c) { return check.match.test(codeText(c.code)); });
@@ -589,7 +589,7 @@
       if (check.type === "medication") {
         var meds = data.medications.filter(function (m) { return check.match.test(medicationName(m)); });
         return { ok: data.status.medications, found: meds.map(function (m) {
-          return medicationName(m) + " (" + (m.status || "status not recorded") + ")";
+          return medicationName(m) + " (" + (m.status || "status not recorded") + ")" + (medDate(m) ? ", ordered " + formatDate(medDate(m)) : "");
         }) };
       }
       return { ok: true, found: [] };
@@ -824,7 +824,7 @@
     // https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
     async function createHealthLink(data) {
       var status = document.getElementById("share-status");
-      status.textContent = "Encrypting the summary…";
+      status.textContent = "Encrypting your card…";
       var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
       var bundle = ipsBundle(data);
       var keyBytes = crypto.getRandomValues(new Uint8Array(32));
@@ -839,7 +839,7 @@
         headers: { "content-type": "application/json" },
         body: "{}"
       });
-      if (!created.ok) throw new Error("Could not create a health link (" + created.status + ").");
+      if (!created.ok) throw new Error("Couldn't create a health link (" + created.status + ").");
       var shl = await created.json();
       var uploaded = await fetch("https://api.vaxx.link/api/shl/" + encodeURIComponent(shl.id) + "/file", {
         method: "POST",
@@ -849,12 +849,12 @@
         },
         body: token
       });
-      if (!uploaded.ok) throw new Error("Could not host the encrypted summary (" + uploaded.status + ").");
+      if (!uploaded.ok) throw new Error("Couldn't host the encrypted card (" + uploaded.status + ").");
 
       var payload = {
         url: "https://api.vaxx.link/api/shl/" + shl.id,
         key: key,
-        label: "Sono Prep pre-scan summary"
+        label: "Sono Prep pre-scan card"
       };
       var shlink = "shlink:/" + base64url(JSON.stringify(payload));
       var viewer = "https://viewer.tcpdev.org/shlink.html#" + shlink;
@@ -880,7 +880,7 @@
 
     // Builds what the QR code shares: a patient summary (FHIR "document"
     // Bundle) limited to the pre-scan card: active problems, allergies,
-    // current meds, recent procedures, the newest vitals, and the
+    // active medication orders, recent procedures, the newest vitals, and the
     // patient's pre-scan answers for the picked scan.
     function ipsBundle(data) {
       var patient = data.patient;
@@ -899,11 +899,11 @@
         .filter(Boolean).map(entry);
 
       var sections = [
-        section("Allergies and intolerances", "48765-2", allergies),
-        section("Medications", "10160-0", medications),
-        section("Problems", "11450-4", problems),
-        section("History of procedures", "47519-4", procedures),
-        section("Vital signs", "8716-3", vitals)
+        section("Allergies", "48765-2", "Allergies and intolerances", allergies),
+        section("Active medication orders", "10160-0", "Medications", medications),
+        section("Active problems", "11450-4", "Problems", problems),
+        section("Surgeries and procedures, last 2 years", "47519-4", "History of procedures", procedures),
+        section("Latest vital signs", "8716-3", "Vital signs", vitals)
       ];
       var extra = [];
       if (scan) {
@@ -929,10 +929,10 @@
         extra.push(responseEntry);
         var rows = scan.questions.map(function (q) {
           var v = answerText(q, answers);
-          return "<li><b>" + escapeHtml(q.text) + "</b> " + escapeHtml(v || "Not answered") + "</li>";
+          return "<li><b>" + escapeHtml(q.text) + "</b> " + escapeHtml(v || "Not answered yet") + "</li>";
         }).join("");
         sections.unshift({
-          title: "Pre-scan answers (" + scan.short + " ultrasound, patient-reported)",
+          title: "Patient's answers (" + scan.short + " scan, patient-reported)",
           text: { status: "generated", div: '<div xmlns="http://www.w3.org/1999/xhtml"><ul>' + rows + "</ul></div>" },
           entry: [{ reference: responseEntry.fullUrl }]
         });
@@ -944,7 +944,7 @@
         type: loinc("60591-5", "Patient summary Document"),
         subject: { reference: "urn:uuid:" + patient.id },
         date: new Date().toISOString(),
-        title: "Pre-scan summary" + (scan ? " for a " + scan.short.toLowerCase() + " ultrasound" : ""),
+        title: "Pre-scan card" + (scan ? " for " + scanPhrase(scan) : ""),
         author: [{ display: "Sono Prep (SMART on FHIR app)" }],
         section: sections
       };
@@ -970,8 +970,8 @@
       return { fullUrl: "urn:uuid:" + resource.id, resource: resource };
     }
 
-    function section(title, code, entries) {
-      var section = { title: title, code: loinc(code, title) };
+    function section(title, code, codeName, entries) {
+      var section = { title: title, code: loinc(code, codeName) };
       if (entries.length) {
         section.entry = entries.map(function (item) { return { reference: item.fullUrl }; });
       } else {
@@ -1014,7 +1014,7 @@
 
     // Result name, a rounded value with its unit, and the date.
     // Blood pressure is special: its numbers live in "component".
-    function resultLine(obs) {
+    function resultRow(obs) {
       var name = codeText(obs.code) || "Result";
       var value;
       if (isBloodPressure(obs)) value = bloodPressureText(obs);
@@ -1023,28 +1023,28 @@
       else if (obs.valueString) value = obs.valueString;
       else if (obs.component && obs.component.length) {
         value = obs.component.map(function (part) {
-          return codeText(part.code) + " " + (part.valueQuantity ? quantityText(part.valueQuantity, null) : "Not recorded");
-        }).join(", ");
+          return codeText(part.code) + ": " + (part.valueQuantity ? quantityText(part.valueQuantity, null) : codeText(part.valueCodeableConcept) || part.valueString || "Not recorded");
+        }).join(";\n");
       } else value = "Not recorded";
       var when = obsDate(obs);
-      return [name + ": " + value, when ? formatDate(when) : "", when];
+      return { name: name, value: value, when: when };
     }
 
     // Shows each vaccine once, with how many doses and the latest date,
     // instead of the same flu shot 10 times.
-    function groupImmunizations(items) {
-      var groups = {};
-      var order = [];
+    function immunizationGroups(items) {
+      var byName = {};
+      var rows = [];
       sortNewest(items, function (item) { return item.occurrenceDateTime; }).forEach(function (item) {
         var name = codeText(item.vaccineCode) || "Vaccine";
-        if (!groups[name]) { groups[name] = { count: 0, latest: item.occurrenceDateTime }; order.push(name); }
-        groups[name].count += 1;
+        if (!byName[name]) { byName[name] = { name: name, doses: 0, when: item.occurrenceDateTime }; rows.push(byName[name]); }
+        byName[name].doses += 1;
       });
-      return order.map(function (name) {
-        var g = groups[name];
-        var doses = g.count === 1 ? "1 dose" : g.count + " doses";
-        return [name + " (" + doses + ")", g.latest ? "latest " + formatDate(g.latest) : ""];
+      // The date shown is the newest dose.
+      rows.forEach(function (row) {
+        row.value = row.doses === 1 ? "1 dose" : row.doses + " doses";
       });
+      return [{ title: "Vaccines (latest dose)", rows: rows }];
     }
 
     // ---- Small helpers ----
@@ -1162,15 +1162,16 @@
 
     function codeText(codeable) {
       if (!codeable) return "";
-      if (codeable.text) return codeable.text;
       var coding = (codeable.coding || [])[0];
-      return (coding && (coding.display || coding.code)) || "";
+      var text = codeable.text || (coding && (coding.display || coding.code)) || "";
+      // Drops the category some SNOMED names end with, like "(disorder)".
+      return text.replace(/ \((disorder|finding|situation|procedure)\)$/, "");
     }
 
     function medicationName(resource) {
       return codeText(resource.medicationCodeableConcept)
         || (resource.medicationReference && resource.medicationReference.display)
-        || "Medication";
+        || "Medication (name not in the order)";
     }
 
     function formatName(patient) {
@@ -1199,10 +1200,11 @@
     function showFact(cell, row) {
       if (row.label.indexOf("Blood thinners") !== 0) {
         cell.textContent = row.value;
+        if (row.when) addOldBadge(cell, row.when);
         return;
       }
       row.value.split("; ").forEach(function (text) {
-        var active = /\(active\)$/.test(text);
+        var active = / \(active\)/.test(text);
         var line = document.createElement("span");
         line.className = active ? "med active" : "med";
         line.textContent = (active ? "⚠ " : "") + text;
@@ -1230,6 +1232,128 @@
       });
       box.append(title, list);
       li.appendChild(box);
+    }
+
+    // ---- Full record tab ----
+
+    // Draws groups of rows as small tables. Each row is { name, value, when }.
+    // A row with no value lets its name use the extra space.
+    // If everything in a group is over a year old, the heading says so once.
+    // Otherwise only the old rows are tagged.
+    function fillGroups(id, groups, ok, emptyText) {
+      var box = document.getElementById(id);
+      box.textContent = "";
+      groups = groups.filter(function (group) { return group.rows.length; });
+      if (!ok || !groups.length) {
+        var message = document.createElement("p");
+        message.className = ok ? "muted" : "error";
+        message.textContent = ok ? emptyText : "Couldn't load this from the record (the request failed or wasn't allowed).";
+        box.appendChild(message);
+        return;
+      }
+      groups.forEach(function (group) {
+        var part = document.createElement("div");
+        part.className = "group";
+        var heading = document.createElement("h4");
+        heading.textContent = group.title;
+        var allOld = group.markOld && group.rows.every(function (row) { return isOverAYearOld(row.when); });
+        if (allOld) heading.appendChild(oldTag("all over a year old"));
+        var table = document.createElement("table");
+        group.rows.forEach(function (row) {
+          var tr = table.insertRow();
+          var name = tr.insertCell();
+          name.textContent = shortName(row.name);
+          name.title = row.name;
+          var isLong = row.value && row.value.length > 60;
+          if (row.value && !isLong) tr.insertCell().textContent = row.value;
+          else name.colSpan = 2;
+          if (isLong) {
+            // A whole questionnaire in one result: folded up under its name.
+            var answers = document.createElement("details");
+            answers.className = "history";
+            var title = document.createElement("summary");
+            title.textContent = "Show answers";
+            answers.append(title, row.value);
+            name.appendChild(answers);
+          }
+          var date = tr.insertCell();
+          date.textContent = row.when ? formatDate(row.when) : "not recorded";
+          if (group.markOld && !allOld && isOverAYearOld(row.when)) date.appendChild(oldTag("over a year old"));
+        });
+        part.append(heading, table);
+        box.appendChild(part);
+      });
+    }
+
+    function isOverAYearOld(when) {
+      var yearAgo = new Date();
+      yearAgo.setFullYear(yearAgo.getFullYear() - 1);
+      return !!when && toDate(when) < yearAgo;
+    }
+
+    function oldTag(text) {
+      var tag = document.createElement("span");
+      tag.className = "old";
+      tag.textContent = text;
+      return tag;
+    }
+
+    // Trims coding extras that the unit already tells you, like "[Mass/volume]"
+    // or "by Automated count". Hovering over the name shows the full one.
+    function shortName(name) {
+      return name
+        .replace(/ \[(#\/volume|Mass\/volume|Moles\/volume|Entitic volume|Entitic mass|Entitic Mass\/volume|Volume Fraction|Enzymatic activity\/volume)\]/i, "")
+        .replace(/ by Automated count$/, "");
+    }
+
+    // Groups results by the category the record gives them.
+    function resultGroups(results) {
+      var groups = [
+        { title: "Vital signs", codes: ["vital-signs"], rows: [], markOld: true },
+        { title: "Lab results", codes: ["laboratory"], rows: [], markOld: true },
+        { title: "Questionnaires and social history", codes: ["survey", "social-history"], rows: [], markOld: true },
+        { title: "Other results", codes: [], rows: [], markOld: true }
+      ];
+      results.forEach(function (obs) {
+        var codes = (obs.category || []).map(firstCode);
+        var group = groups.filter(function (g) {
+          return g.codes.some(function (code) { return codes.indexOf(code) !== -1; });
+        })[0] || groups[3];
+        group.rows.push(resultRow(obs));
+      });
+      return groups;
+    }
+
+    function problemGroups(problems) {
+      var rows = function (items) {
+        return items.map(function (item) {
+          return { name: codeText(item.code) || "Condition", value: statusText(item) === "active" ? "" : statusText(item) || "status not recorded", when: conditionDate(item) };
+        });
+      };
+      var sorted = sortNewest(problems, conditionDate);
+      return [
+        { title: "Active (date it started)", rows: rows(sorted.filter(isActiveCondition)) },
+        { title: "Not active (date it started)", rows: rows(sorted.filter(function (item) { return !isActiveCondition(item); })) }
+      ];
+    }
+
+    function medicationGroups(medications) {
+      var rows = function (items) {
+        return items.map(function (item) {
+          return { name: medicationName(item), value: item.status === "active" ? "" : item.status || "status not recorded", when: medDate(item) };
+        });
+      };
+      var sorted = sortNewest(medications, medDate);
+      return [
+        { title: "Active orders (date ordered)", rows: rows(sorted.filter(function (item) { return item.status === "active"; })) },
+        { title: "Not active (date ordered)", rows: rows(sorted.filter(function (item) { return item.status !== "active"; })) }
+      ];
+    }
+
+    // "a carotid scan", "an abdomen scan", "a leg vein scan".
+    function scanPhrase(scan) {
+      var name = scan.short.toLowerCase().replace(/veins$/, "vein");
+      return (/^[aeiou]/.test(name) ? "an " : "a ") + name + " scan";
     }
 
     function base64url(value) {
