@@ -92,7 +92,7 @@ So: redirect → authorization code → access token → FHIR requests for the p
 
 ## Requirement 4: Accurate and understandable information
 
-- Each vital shows its **date**, so old data is obvious.
+- Each vital shows its **date**, so old data is obvious. **Earlier readings** opens under each one to show up to 10 older values with their dates.
 - Blood pressure reads **both numbers** from `component`. The sandbox uses the older code 55284-4 for blood pressure, so the app checks for both codes.
 - Numbers are **rounded** (for example LDL 105 mg/dL, not 105.12004564964084).
 - Only the **newest result per test** is shown in "Latest results".

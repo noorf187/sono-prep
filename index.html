@@ -115,10 +115,10 @@
     .vitals .no-vitals { grid-column: 1 / -1; color: var(--muted); }
     .pill { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0 0.5rem; border-radius: 999px; background: var(--brand-soft); color: var(--brand-dark); vertical-align: middle; }
     .staff { border-left: 4px solid var(--brand); background: var(--brand-soft); border-radius: 8px; padding: 0.7rem 0.9rem 0.7rem; margin-top: 1rem; }
-    details.panel summary { cursor: pointer; list-style: none; }
-    details.panel summary h2 { display: inline; }
-    details.panel summary::after { content: " ▾ show"; color: var(--brand); font-size: 0.9rem; }
-    details.panel[open] summary::after { content: " ▴ hide"; }
+    .history { margin-top: 0.3rem; font-size: 0.9rem; }
+    .history summary { cursor: pointer; color: var(--brand-dark); font-weight: 600; }
+    .history ul { list-style: none; padding: 0; }
+    .history li { padding: 0.2rem 0; border-top: 1px solid var(--line); border-radius: 0; }
     @media print { .hero, #scan-picker, #prep-panel, details, .panel:not(.card), #sign-out { display: none !important; } body { background: #fff; } }
   </style>
 </head>
@@ -720,10 +720,9 @@
 
     function addVital(list, label, value, obs) {
       var li = document.createElement("li");
-      li.append(label);
       var strong = document.createElement("strong");
       strong.textContent = value;
-      li.appendChild(strong);
+      li.append(label, strong);
       var when = obs && obsDate(obs);
       if (when) {
         var date = document.createElement("span");
@@ -731,6 +730,7 @@
         date.textContent = formatDate(when);
         li.appendChild(date);
         addOldBadge(li, when);
+        addHistory(li, label, obs);
       }
       list.appendChild(li);
     }
@@ -1192,6 +1192,28 @@
       var age = today.getFullYear() - year;
       if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) age -= 1;
       return age + " years";
+    }
+
+    // Adds a dropdown under a vital with its earlier readings and dates,
+    // newest first (up to 10). "current" is the reading already on the card.
+    function addHistory(li, label, current) {
+      var isBp = isBloodPressure(current);
+      var earlier = sortNewest(summary.observations, obsDate).filter(function (obs) {
+        if (obs === current || !obsDate(obs)) return false;
+        return isBp ? isBloodPressure(obs) : hasCode(obs.code, firstCode(current.code));
+      }).slice(0, 10);
+      if (!earlier.length) return;
+      var box = document.createElement("details");
+      box.className = "history";
+      var title = document.createElement("summary");
+      title.textContent = "Earlier readings (" + earlier.length + ")";
+      var list = document.createElement("ul");
+      earlier.forEach(function (obs) {
+        var value = isBp ? bloodPressureText(obs) : quantityText(obs.valueQuantity, label === "Height" ? 0 : 1, label === "BMI");
+        addRow(list, formatDate(obsDate(obs)) + ": " + value);
+      });
+      box.append(title, list);
+      li.appendChild(box);
     }
 
     function base64url(value) {
