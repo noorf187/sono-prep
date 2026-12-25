@@ -77,7 +77,7 @@
     .vitals li { background: var(--brand-soft); border-radius: 12px; padding: 0.6rem 0.8rem; margin: 0; }
     .vitals strong { display: block; font-size: 1.25rem; white-space: nowrap; }
     .flags { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 12px; padding: 0.7rem 1rem; margin-top: 0.9rem; }
-    .flags h3 { margin-top: 0; color: var(--warn); }
+    .flags h3 { margin-top: 0; color: var(--warn); } .flags:has(li:not(.muted)) { background: #ffe8b0; border: 2px solid #c77700; border-left-width: 10px; } .flags:has(li:not(.muted)) h3 { font-size: 1.2rem; color: #6b3f00; } .flags li:not(.muted) { font-weight: 700; }
     .note { font-size: 0.88rem; color: var(--muted); }
     #qr { display: none; margin-top: 0.75rem; }
     .step { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.74rem; font-weight: 700; color: var(--brand); margin: 0 0 0.2rem; }
@@ -105,7 +105,7 @@
     dl { display: grid; grid-template-columns: minmax(7rem, 38%) 1fr; margin: 0.3rem 0 0; font-size: 0.97rem; }
     dt, dd { margin: 0; padding: 0.35rem 0; border-bottom: 1px solid var(--line); }
     dt { color: var(--muted); padding-right: 0.8rem; }
-    dd { font-weight: 700; }
+    dd { font-weight: 700; } dd .med { display: block; font-weight: 400; color: var(--muted); } dd .med.active { font-weight: 800; color: #6b3f00; background: #ffe8b0; border-left: 5px solid #c77700; border-radius: 6px; padding: 0.2rem 0.5rem; margin-bottom: 0.25rem; }
     .ask { margin-top: 0.7rem; border: 1px dashed #b5c6ce; border-radius: 12px; padding: 0.55rem 0.8rem 0.65rem; font-size: 0.92rem; }
     .ask ul { list-style: none; padding: 0; margin: 0.3rem 0 0; display: flex; flex-wrap: wrap; gap: 0.3rem; }
     .ask li { margin: 0; padding: 0.05rem 0.6rem; border-radius: 999px; background: var(--bg); }
@@ -537,7 +537,7 @@
           var label = document.createElement("dt");
           label.textContent = row.label;
           var value = document.createElement("dd");
-          value.textContent = row.value;
+          showFact(value, row);
           list.append(label, value);
         });
         box.appendChild(list);
@@ -1192,6 +1192,22 @@
       var age = today.getFullYear() - year;
       if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) age -= 1;
       return age + " years";
+    }
+
+    // Writes one value on the card. Blood thinners get a line each, so one on
+    // active order stands out and a stopped one doesn't.
+    function showFact(cell, row) {
+      if (row.label.indexOf("Blood thinners") !== 0) {
+        cell.textContent = row.value;
+        return;
+      }
+      row.value.split("; ").forEach(function (text) {
+        var active = /\(active\)$/.test(text);
+        var line = document.createElement("span");
+        line.className = active ? "med active" : "med";
+        line.textContent = (active ? "⚠ " : "") + text;
+        cell.appendChild(line);
+      });
     }
 
     // Adds a dropdown under a vital with its earlier readings and dates,
