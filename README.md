@@ -16,7 +16,7 @@ No accounts, settings, or installs needed.
 
 1. Open **https://noorf187.github.io/sono-prep/**
 2. Click **Sign in**. You are sent to the SMART Health IT R4 sandbox (`launch.smarthealthit.org`) in **patient standalone launch** mode.
-3. On **Patient Login**, choose a test patient from the dropdown and click **Login** (any password works). The list shows the three synthetic patients set in `launch.html`.
+3. On **Patient Login**, choose a test patient from the dropdown and click **Login** (any password works). The list shows 10 synthetic patients (the most the sandbox page can show), set in `demo-patients.js`.
 4. On **Authorize App Launch**, review the permissions and click **Approve**.
 5. You come back to Sono Prep. A successful launch shows the patient's name, gender, birth date and age, then the question **"What scan are you having?"** (or the **Pre-scan card**, if you already picked a scan for that patient in this browser).
 
@@ -137,6 +137,7 @@ These are not built yet and are not shown as working in the app:
 | `index.html` | Redirect target after sign-in. Runs `FHIR.oauth2.ready()`, loads the data, and shows the pre-scan card, full record and SMART Health Link. |
 | `launch.html` | Starts the SMART standalone patient launch with `FHIR.oauth2.authorize()`. |
 | `launch/launch.html` | Optional: pick a patient from the full sandbox patient browser. |
+| `demo-patients.js` | The 10 synthetic patients shown on the sandbox login page. |
 | `scan-types.js` | The scan types: prep, pre-scan questions, and what to look for in the record for each scan. |
 | `health.html` | Static hosting check. |
 | `.nojekyll` | Serves the files as-is on GitHub Pages. |

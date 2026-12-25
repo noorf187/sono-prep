@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in | SMART Patient App</title>
-  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script><script src="./demo-patients.js"></script>
 </head>
 <body>
   <main>
@@ -18,13 +18,13 @@
     // because the launch type is patient-standalone (the 3 below).
     // A different iss on the query string wins, so the SMART Launcher can
     // still start this same page.
-    // The sandbox login only lists its first 10 patients, and anyone can add
-    // new ones, so we name the synthetic patients this demo uses.
-    var demoPatients = [
-      "43b6ae50-2cca-4934-ad38-282f8934b770", // Mr. Adán Portillo
-      "018f428e-34f6-4707-8009-5ad742f901e7", // Mr. Abdul Koepp
-      "2a89ee40-606f-4df2-9e77-80aeb1304f4f"  // Mr. Bret Abdul Hayes
-    ].join(",");
+    // The sandbox login lists 10 patients at most, and anyone can add new
+    // ones, so demo-patients.js names the synthetic patients to show.
+    // Turned into one string of ids, separated by commas, because that's
+    // how the sandbox launch settings expect them.
+    var demoPatients = DEMO_PATIENTS.map(function (patient) {
+      return patient.id;
+    }).join(",");
 
     var launchOptions = [
       3, demoPatients, "", "AUTO",
