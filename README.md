@@ -17,7 +17,7 @@ No accounts, settings, or installs needed.
 
 1. Open **https://noorf187.github.io/sono-prep/**
 2. Click **Sign in**. You are sent to the SMART Health IT R4 sandbox (`launch.smarthealthit.org`) in **patient standalone launch** mode.
-3. On **Patient Login**, choose a test patient from the dropdown and click **Login**.
+3. On **Patient Login**, choose a test patient from the dropdown and click **Login** (any password works). The list shows the three synthetic patients set in `launch.html`.
 4. On **Authorize App Launch**, review the permissions and click **Approve**.
 5. You come back to Sono Prep. A successful launch shows the patient's name, gender, birth date and age, then the question **"What scan are you having?"** (or the **Pre-scan card**, if you already picked a scan for that patient in this browser).
 

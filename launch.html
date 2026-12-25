@@ -18,8 +18,16 @@
     // because the launch type is patient-standalone (the 3 below).
     // A different iss on the query string wins, so the SMART Launcher can
     // still start this same page.
+    // The sandbox login only lists its first 10 patients, and anyone can add
+    // new ones, so we name the synthetic patients this demo uses.
+    var demoPatients = [
+      "43b6ae50-2cca-4934-ad38-282f8934b770", // Mr. Adán Portillo
+      "018f428e-34f6-4707-8009-5ad742f901e7", // Mr. Abdul Koepp
+      "2a89ee40-606f-4df2-9e77-80aeb1304f4f"  // Mr. Bret Abdul Hayes
+    ].join(",");
+
     var launchOptions = [
-      3, "", "", "AUTO",
+      3, demoPatients, "", "AUTO",
       0, 0, 0,
       "", "", "", "", "", "", "",
       0, 1, ""
