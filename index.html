@@ -209,7 +209,7 @@
 
         <div class="tiles">
           <div class="tile"><h3>Allergies</h3><ul id="card-allergies"></ul></div>
-          <div class="tile"><h3>Current medications</h3><ul id="card-medications"></ul></div>
+          <div class="tile"><h3>Active medication orders</h3><ul id="card-medications"></ul></div>
           <div class="tile"><h3>Active problems</h3><ul id="card-problems"></ul></div>
           <div class="tile"><h3>Surgeries and procedures, last 2 years</h3><ul id="card-procedures"></ul></div>
         </div>
@@ -342,8 +342,23 @@
     // { ok: true, items: [...] } or { ok: false, items: [] } if it failed.
     function search(client, query) {
       return client.request(query, { pageLimit: 2 })
-        .then(function (result) { return { ok: true, items: resourcesFrom(result) }; })
+        .then(function (result) { return { ok: true, items: resourcesFrom(result).filter(isValidRecord) }; })
         .catch(function () { return { ok: false, items: [] }; });
+    }
+
+    // Leaves out records that say they aren't true: a condition or allergy that
+    // was ruled out (refuted), anything entered by mistake, or not actually done.
+    function isValidRecord(resource) {
+      var verification = firstCode(resource.verificationStatus);
+      return ["refuted", "entered-in-error"].indexOf(verification) === -1
+        && ["entered-in-error", "not-done"].indexOf(resource.status) === -1;
+    }
+
+    // "active", "resolved, not confirmed" and so on, so a possible diagnosis
+    // is never shown as a confirmed one.
+    function statusText(resource) {
+      var unsure = ["unconfirmed", "provisional", "differential"].indexOf(firstCode(resource.verificationStatus)) !== -1;
+      return [clinicalStatus(resource), unsure ? "not confirmed" : ""].filter(Boolean).join(", ");
     }
 
     // A search can come back as one Bundle or a list of Bundles (more pages).
@@ -556,7 +571,7 @@
       if (check.type === "condition") {
         var conds = sortNewest(data.problems, conditionDate).filter(function (c) { return check.match.test(codeText(c.code)); });
         return { ok: data.status.problems, found: conds.map(function (c) {
-          var status = clinicalStatus(c);
+          var status = statusText(c);
           return codeText(c.code) + (status ? " (" + status + ")" : "") + (conditionDate(c) ? ", since " + formatDate(conditionDate(c)) : "");
         }) };
       }
@@ -737,11 +752,17 @@
     // high BMI, and any section that couldn't load.
     function showFlags(data, activeMeds, recentProcedures) {
       var flags = [];
-      var thinners = activeMeds.map(medicationName).filter(function (name) {
-        return BLOOD_THINNERS.some(function (word) { return name.toLowerCase().indexOf(word) !== -1; });
-      }).filter(function (name, i, all) { return all.indexOf(name) === i; });
+      // A MedicationRequest only proves it was prescribed, not that the patient
+      // takes it, so the flag shows the order date and says to ask.
+      var thinners = activeMeds.filter(function (med) {
+        var name = medicationName(med).toLowerCase();
+        return BLOOD_THINNERS.some(function (word) { return name.indexOf(word) !== -1; });
+      }).map(function (med) {
+        return medicationName(med) + (medDate(med) ? " (ordered " + formatDate(medDate(med)) + ")" : "");
+      }).filter(function (text, i, all) { return all.indexOf(text) === i; });
       if (thinners.length) {
-        flags.push("Possible blood thinner" + (thinners.length > 1 ? "s" : "") + ": " + thinners.join(", ") + ". Ask before any procedure.");
+        flags.push("Possible blood thinner" + (thinners.length > 1 ? "s" : "") + ": " + thinners.join(", ")
+          + ". An order doesn't prove they take it, so ask.");
       }
       recentProcedures.forEach(function (proc) {
         if (SURGERY_WORDS.test(codeText(proc.code))) {
@@ -969,7 +990,8 @@
     function allergyLine(item) {
       var name = codeText(item.code) || "Allergy (name not recorded)";
       var crit = item.criticality ? " (" + item.criticality + " risk)" : "";
-      return [name + crit, item.recordedDate ? "recorded " + formatDate(item.recordedDate) : ""];
+      var status = statusText(item);
+      return [name + crit + (status && status !== "active" ? " (" + status + ")" : ""), item.recordedDate ? "recorded " + formatDate(item.recordedDate) : ""];
     }
 
     function medicationLine(item) {
@@ -979,7 +1001,7 @@
     }
 
     function conditionLine(item) {
-      var status = clinicalStatus(item);
+      var status = statusText(item);
       var label = codeText(item.code) || "Condition";
       var when = conditionDate(item);
       return [label + (status && status !== "active" ? " (" + status + ")" : ""), when ? "since " + formatDate(when) : ""];

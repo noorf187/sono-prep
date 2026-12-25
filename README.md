@@ -86,6 +86,8 @@ To switch patients, click **Sign out** at the top right first, then sign in agai
 4. `index.html` calls **`FHIR.oauth2.ready()`**, which checks the `state`, sends the code to the token endpoint, and gets back an **access token** plus the **patient id** (patient context). The fhirclient library also adds PKCE (a one-time secret that proves the same app that asked for the code is the one trading it in) when the server's smart-configuration says it supports it.
 5. The app uses that token to make FHIR requests: `client.patient.read()` and the searches in `loadSummary()`.
 
+**What the library handles:** finding the endpoints, creating and checking `state`, PKCE, the code-for-token exchange, and adding the access token to each request. **Where OpenID Connect fits:** because the app asks for `openid`, the token response also includes an ID token, which says who signed in. The access token is what gets the FHIR data.
+
 So: redirect → authorization code → access token → FHIR requests for the patient in context.
 
 ## Requirement 4: Accurate and understandable information
@@ -95,9 +97,11 @@ So: redirect → authorization code → access token → FHIR requests for the p
 - Numbers are **rounded** (for example LDL 105 mg/dL, not 105.12004564964084).
 - Only the **newest result per test** is shown in "Latest results".
 - **Missing is not the same as none:** if there are no allergy records, the card says "No allergy records found. That doesn't mean no allergies, so ask the patient." Empty meds say "No active medication orders found in the record. Ask the patient what they take."
+- **Prescribed is not the same as taking it:** a MedicationRequest only shows that something was ordered. Adán Portillo has an active warfarin order from 1995, so the flag shows the order date and says "An order doesn't prove they take it, so ask."
+- **Unconfirmed is not the same as diagnosed:** the app reads both `clinicalStatus` and `verificationStatus`. Conditions and allergies marked `refuted` or `entered-in-error` are left out, and `unconfirmed`, `provisional` or `differential` ones are labelled "not confirmed" (see `isValidRecord()` and `statusText()` in `index.html`).
 - **Gaps are listed, not hidden:** scan-specific items that aren't in the record go in a "Not in the record, so ask the patient about" box on the card.
 - **Failed is not the same as empty:** if a search fails or a scope isn't granted, that section says "Couldn't load this from the record" and a flag warns that the card may be missing information.
-- **Limits:** the blood thinner flag is a simple name match and can miss drugs. The surgery flag uses keywords in the procedure name. "Current medications" means MedicationRequest status `active`, which depends on how up to date the record is. The flags are reminders, not medical advice.
+- **Limits:** the blood thinner flag is a simple name match and can miss drugs. The surgery flag uses keywords in the procedure name. "Active medication orders" means MedicationRequest status `active`, which depends on how up to date the record is. The flags are reminders, not medical advice.
 
 ## Requirement 5: Responsible development
 
