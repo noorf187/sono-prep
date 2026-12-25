@@ -1,10 +1,12 @@
 // Scan types for the pre-scan card.
 //
 // Each scan type has:
+//   about      - one line under the scan's name in the picker
 //   prep       - what the patient should do before they arrive
 //   record     - things to look for in the FHIR record for this scan
 //                (Conditions, Procedures, Medications, Observations, age)
 //   questions  - pre-scan questions the patient answers in advance.
+//                "short" is the label used on the card.
 //                The sonographer still confirms them on the day.
 //                A question with "details" shows a short follow-up box
 //                when the answer is anything other than No / Never / None.
@@ -20,6 +22,7 @@ var SCAN_TYPES = {
   carotid: {
     label: "Carotid (neck arteries)",
     short: "Carotid",
+    about: "Neck arteries",
     prep: [
       "No fasting or full bladder needed.",
       "Wear a top that leaves your neck free, and leave necklaces and earrings at home.",
@@ -39,19 +42,19 @@ var SCAN_TYPES = {
       { label: "Age", type: "age" }
     ],
     questions: [
-      { id: "reason", text: "Why are you having this scan?", kind: "choice",
+      { id: "reason", short: "Reason for scan", text: "Why are you having this scan?", kind: "choice",
         options: ["Check-up or screening", "I had symptoms", "Follow-up of an earlier scan", "Before or after surgery", "Not sure"] },
-      { id: "symptoms", text: "Have you had any of these? (pick all that apply)", kind: "multi",
+      { id: "symptoms", short: "Symptoms", text: "Have you had any of these? (pick all that apply)", kind: "multi",
         options: ["Weakness or numbness on one side (face, arm or leg)", "Trouble speaking or understanding speech",
           "Vision loss or blurring in one eye", "Dizziness or loss of balance", "Fainting", "None of these"] },
-      { id: "side", text: "If you had symptoms, which side of your body?", kind: "choice", options: ["Left", "Right", "Both", "Not sure"] },
-      { id: "when", text: "When did the symptoms start?", kind: "date" },
-      { id: "strokeHistory", text: "Have you ever had a stroke or mini-stroke (TIA)?", kind: "choice", options: ["Yes", "No", "Not sure"], details: "When was it, and which side was affected?" },
-      { id: "carotidSurgery", text: "Have you had surgery or a stent on your neck arteries?", kind: "choice", options: ["No", "Left side", "Right side", "Both sides", "Not sure"], details: "What was done, and when?" },
-      { id: "neckOther", text: "Any other neck surgery or radiation to the neck?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "What was it, and when?" },
-      { id: "smoking", text: "Do you smoke?", kind: "choice", options: ["Never", "I used to", "Yes, now"], details: "How much, or when did you quit?" },
-      { id: "family", text: "Has anyone in your family had a stroke or heart disease?", kind: "choice", options: ["Yes", "No", "Not sure"], details: "Who, and what happened?" },
-      { id: "earlier", text: "Have you had a carotid ultrasound or neck scan before?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "When and where? Do you know the result?" }
+      { id: "side", short: "Symptom side", text: "If you had symptoms, which side of your body?", kind: "choice", options: ["Left", "Right", "Both", "Not sure"] },
+      { id: "when", short: "Symptoms started", text: "When did the symptoms start?", kind: "date" },
+      { id: "strokeHistory", short: "Stroke or TIA", text: "Have you ever had a stroke or mini-stroke (TIA)?", kind: "choice", options: ["Yes", "No", "Not sure"], details: "When was it, and which side was affected?" },
+      { id: "carotidSurgery", short: "Neck artery surgery or stent", text: "Have you had surgery or a stent on your neck arteries?", kind: "choice", options: ["No", "Left side", "Right side", "Both sides", "Not sure"], details: "What was done, and when?" },
+      { id: "neckOther", short: "Other neck surgery or radiation", text: "Any other neck surgery or radiation to the neck?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "What was it, and when?" },
+      { id: "smoking", short: "Smoking", text: "Do you smoke?", kind: "choice", options: ["Never", "I used to", "Yes, now"], details: "How much, or when did you quit?" },
+      { id: "family", short: "Family history", text: "Has anyone in your family had a stroke or heart disease?", kind: "choice", options: ["Yes", "No", "Not sure"], details: "Who, and what happened?" },
+      { id: "earlier", short: "Earlier neck scan", text: "Have you had a carotid ultrasound or neck scan before?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "When and where? Do you know the result?" }
     ],
     staff: [
       "Take blood pressure in both arms (a big difference between arms can point to a narrowed artery).",
@@ -62,6 +65,7 @@ var SCAN_TYPES = {
   abdomen: {
     label: "Abdomen (liver, gallbladder, kidneys)",
     short: "Abdomen",
+    about: "Liver, gallbladder, kidneys",
     prep: [
       "Don't eat or drink anything except small sips of water for 8 hours before the scan.",
       "Take your usual medications with a little water unless told otherwise.",
@@ -75,12 +79,12 @@ var SCAN_TYPES = {
       { label: "Diabetes", type: "condition", match: /diabetes/i }
     ],
     questions: [
-      { id: "fasted", text: "When did you last eat or drink (other than water)?", kind: "text" },
-      { id: "pain", text: "Where is any pain? (pick all that apply)", kind: "multi",
+      { id: "fasted", short: "Last ate or drank", text: "When did you last eat or drink (other than water)?", kind: "text" },
+      { id: "pain", short: "Pain", text: "Where is any pain? (pick all that apply)", kind: "multi",
         options: ["Upper right", "Upper middle", "Upper left", "Lower belly", "Back or side", "No pain"] },
-      { id: "gallbladder", text: "Has your gallbladder been removed?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "When was it removed?" },
-      { id: "surgery", text: "Any other surgery on your belly?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "What surgery, and when?" },
-      { id: "jaundice", text: "Have your skin or eyes looked yellow?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "Since when?" }
+      { id: "gallbladder", short: "Gallbladder removed", text: "Has your gallbladder been removed?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "When was it removed?" },
+      { id: "surgery", short: "Other belly surgery", text: "Any other surgery on your belly?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "What surgery, and when?" },
+      { id: "jaundice", short: "Yellow skin or eyes", text: "Have your skin or eyes looked yellow?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "Since when?" }
     ],
     staff: ["Confirm fasting time. Food in the stomach can make the gallbladder hard to see."]
   },
@@ -88,6 +92,7 @@ var SCAN_TYPES = {
   pelvis: {
     label: "Pelvis (uterus, ovaries, bladder)",
     short: "Pelvis",
+    about: "Uterus, ovaries, bladder",
     prep: [
       "Drink about 1 litre (32 oz) of water, finishing 1 hour before your scan, and don't empty your bladder.",
       "You may also be offered an internal (transvaginal) scan. You can say yes or no."
@@ -99,12 +104,12 @@ var SCAN_TYPES = {
       { label: "Birth control or IUD", type: "medication", match: /intrauterine|levonorgestrel|ethinyl|norethindrone|drospirenone|medroxyprogesterone/i }
     ],
     questions: [
-      { id: "lmp", text: "What was the first day of your last period?", kind: "date" },
-      { id: "pregnant", text: "Could you be pregnant?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "How far along might you be?" },
-      { id: "iud", text: "Do you have an IUD?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "What type, and since when?" },
-      { id: "hysterectomy", text: "Have you had a hysterectomy?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "When? Were your ovaries removed too?" },
-      { id: "tv", text: "Are you OK with an internal (transvaginal) scan if needed?", kind: "choice", options: ["Yes", "No", "I'd like to talk about it first"] },
-      { id: "symptoms", text: "Any pain or unusual bleeding?", kind: "choice", options: ["No", "Pain", "Bleeding", "Both"], details: "Where is the pain, and since when?" }
+      { id: "lmp", short: "Last period", text: "What was the first day of your last period?", kind: "date" },
+      { id: "pregnant", short: "Could be pregnant", text: "Could you be pregnant?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "How far along might you be?" },
+      { id: "iud", short: "IUD", text: "Do you have an IUD?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "What type, and since when?" },
+      { id: "hysterectomy", short: "Hysterectomy", text: "Have you had a hysterectomy?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "When? Were your ovaries removed too?" },
+      { id: "tv", short: "OK with internal scan", text: "Are you OK with an internal (transvaginal) scan if needed?", kind: "choice", options: ["Yes", "No", "I'd like to talk about it first"] },
+      { id: "symptoms", short: "Pain or bleeding", text: "Any pain or unusual bleeding?", kind: "choice", options: ["No", "Pain", "Bleeding", "Both"], details: "Where is the pain, and since when?" }
     ],
     staff: ["Check the bladder is full before starting. Ask about consent before any internal scan."]
   },
@@ -112,6 +117,7 @@ var SCAN_TYPES = {
   ob: {
     label: "Pregnancy (OB)",
     short: "Pregnancy",
+    about: "OB ultrasound",
     prep: [
       "Early pregnancy (first 3 months): drink about 1 litre (32 oz) of water an hour before and don't empty your bladder.",
       "Later pregnancy: usually no special prep. Follow what your clinic told you."
@@ -123,11 +129,11 @@ var SCAN_TYPES = {
       { label: "Earlier C-section or uterine surgery", type: "procedure", match: /cesarean|caesarean|myomectomy/i }
     ],
     questions: [
-      { id: "lmp", text: "First day of your last period (if you know it)", kind: "date" },
-      { id: "due", text: "Your due date (if you've been given one)", kind: "date" },
-      { id: "earlier", text: "Have you had an ultrasound earlier in this pregnancy?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "When and where? Anything you were told?" },
-      { id: "babies", text: "How many babies are you expecting, as far as you know?", kind: "choice", options: ["One", "Twins or more", "Not sure yet"] },
-      { id: "symptoms", text: "Any bleeding, pain or leaking fluid?", kind: "choice", options: ["No", "Bleeding", "Pain", "Leaking fluid", "More than one of these"], details: "When did it start, and how much?" }
+      { id: "lmp", short: "Last period", text: "First day of your last period (if you know it)", kind: "date" },
+      { id: "due", short: "Due date", text: "Your due date (if you've been given one)", kind: "date" },
+      { id: "earlier", short: "Earlier ultrasound", text: "Have you had an ultrasound earlier in this pregnancy?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "When and where? Anything you were told?" },
+      { id: "babies", short: "Number of babies", text: "How many babies are you expecting, as far as you know?", kind: "choice", options: ["One", "Twins or more", "Not sure yet"] },
+      { id: "symptoms", short: "Bleeding, pain or fluid", text: "Any bleeding, pain or leaking fluid?", kind: "choice", options: ["No", "Bleeding", "Pain", "Leaking fluid", "More than one of these"], details: "When did it start, and how much?" }
     ],
     staff: ["Confirm dates (last period or due date) before measuring."]
   },
@@ -135,6 +141,7 @@ var SCAN_TYPES = {
   veins: {
     label: "Leg veins (blood clot check)",
     short: "Leg veins",
+    about: "Blood clot check",
     prep: ["No special prep. Wear loose trousers or shorts so your legs are easy to reach."],
     record: [
       { label: "Earlier blood clot (DVT or PE)", type: "condition", match: /thrombosis|embolism|\bDVT\b|\bPE\b/i },
@@ -144,12 +151,12 @@ var SCAN_TYPES = {
       { label: "Hormones (birth control or HRT)", type: "medication", match: /estradiol|ethinyl|levonorgestrel|norethindrone|drospirenone|conjugated estrogen/i }
     ],
     questions: [
-      { id: "leg", text: "Which leg is the problem?", kind: "choice", options: ["Left", "Right", "Both", "Not sure"] },
-      { id: "symptoms", text: "What are you noticing? (pick all that apply)", kind: "multi", options: ["Swelling", "Pain", "Redness or warmth", "Short of breath", "None of these"] },
-      { id: "when", text: "When did it start?", kind: "date" },
-      { id: "risk", text: "In the last 3 months, have you had any of these? (pick all that apply)", kind: "multi",
+      { id: "leg", short: "Which leg", text: "Which leg is the problem?", kind: "choice", options: ["Left", "Right", "Both", "Not sure"] },
+      { id: "symptoms", short: "Symptoms", text: "What are you noticing? (pick all that apply)", kind: "multi", options: ["Swelling", "Pain", "Redness or warmth", "Short of breath", "None of these"] },
+      { id: "when", short: "Started", text: "When did it start?", kind: "date" },
+      { id: "risk", short: "Recent risk factors", text: "In the last 3 months, have you had any of these? (pick all that apply)", kind: "multi",
         options: ["Surgery or a hospital stay", "A long trip (4+ hours sitting)", "A cast or not moving much", "Pregnancy or a recent birth", "None of these"] },
-      { id: "priorClot", text: "Have you ever had a blood clot?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "Where was it (which leg or lungs), and when?" }
+      { id: "priorClot", short: "Earlier blood clot", text: "Have you ever had a blood clot?", kind: "choice", options: ["No", "Yes", "Not sure"], details: "Where was it (which leg or lungs), and when?" }
     ],
     staff: ["If the patient is short of breath or has chest pain, get help first. That can be a clot in the lungs."]
   }

@@ -35,7 +35,7 @@
     .cols { display: grid; grid-template-columns: 1fr; gap: 0 1.6rem; }
     @media (min-width: 46rem) {
       .cols { grid-template-columns: 1fr 1fr; }
-      .questions { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.8rem; align-items: start; }
+      .questions { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.8rem; }
       .questions .saved { grid-column: 1 / -1; }
     }
     .questions fieldset { margin: 0.4rem 0; }
@@ -71,7 +71,7 @@
     .date { color: var(--muted); font-size: 0.9rem; }
     .old { display: inline-block; margin-left: 0.35rem; padding: 0 0.45rem; border-radius: 999px; background: var(--old-bg); color: var(--old); font-size: 0.78rem; font-weight: 600; }
     .identity { font-size: 1.1rem; }
-    .card { border: 2px solid var(--brand); }
+    .card { border-top: 5px solid var(--brand); }
     .card h2 { margin-top: 0; color: var(--brand-dark); }
     .vitals { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.6rem; margin: 0.6rem 0; padding: 0; list-style: none; }
     .vitals li { background: var(--brand-soft); border-radius: 12px; padding: 0.6rem 0.8rem; margin: 0; }
@@ -81,12 +81,9 @@
     .note { font-size: 0.88rem; color: var(--muted); }
     #qr { display: none; margin-top: 0.75rem; }
     .step { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.74rem; font-weight: 700; color: var(--brand); margin: 0 0 0.2rem; }
-    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
-    .chips button { background: var(--panel); color: var(--brand-dark); border: 2px solid var(--line); font-weight: 600; }
-    .chips button[aria-checked="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
-    .chips button[aria-checked="true"]::before { content: "✓ "; }
     .questions fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 0.6rem 0.9rem 0.8rem; margin: 0.6rem 0; }
-    .questions legend { font-weight: 700; padding: 0 0.3rem; }
+    .questions legend { font-weight: 700; padding: 0; float: left; width: 100%; margin-bottom: 0.2rem; }
+    .questions legend + * { clear: both; }
     .questions label { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.25rem 0; cursor: pointer; }
     .questions input[type=radio], .questions input[type=checkbox] { width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; accent-color: var(--brand); }
     .questions input[type=date], .questions input[type=text] { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 10px; width: 100%; max-width: 20rem; }
@@ -94,14 +91,30 @@
     .questions .details[hidden] { display: none; }
     .questions .details input { display: block; margin-top: 0.25rem; max-width: 100%; }
     .saved { font-size: 0.88rem; color: var(--brand-dark); min-height: 1.2em; }
-    .checklist { list-style: none; padding-left: 0; }
-    .checklist li { padding: 0.35rem 0; border-bottom: 1px dashed var(--line); }
-    .checklist li:last-child { border-bottom: 0; }
-    .checklist .label { font-weight: 700; display: block; }
-    .found::before { content: "● "; color: var(--warn); }
-    .none::before { content: "○ "; color: var(--muted); }
+    .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.7rem; margin-top: 1rem; }
+    .chips button { background: var(--panel); color: var(--text); border: 2px solid var(--line); border-radius: 14px; padding: 0.9rem 1.1rem; text-align: left; }
+    .chips button:hover { border-color: var(--brand); background: var(--brand-soft); }
+    .chips strong, .chips span { display: block; }
+    .chips span { color: var(--muted); font-weight: 400; font-size: 0.92rem; }
+    .chips button[aria-checked="true"] { border-color: var(--brand); background: var(--brand-soft); }
+    .chips button[aria-checked="true"] strong::after { content: " ✓"; color: var(--brand); }
+    .q-head { display: flex; align-items: baseline; gap: 0.7rem; margin-top: 1.1rem; }
+    .q-head h3 { margin: 0; }
+    .bar { height: 6px; border-radius: 999px; background: var(--brand-soft); margin: 0.4rem 0; overflow: hidden; }
+    .bar span { display: block; height: 100%; width: 0; background: var(--brand); transition: width 0.2s; }
+    dl { display: grid; grid-template-columns: minmax(7rem, 38%) 1fr; margin: 0.3rem 0 0; font-size: 0.97rem; }
+    dt, dd { margin: 0; padding: 0.35rem 0; border-bottom: 1px solid var(--line); }
+    dt { color: var(--muted); padding-right: 0.8rem; }
+    dd { font-weight: 700; }
+    .ask { margin-top: 0.7rem; border: 1px dashed #b5c6ce; border-radius: 12px; padding: 0.55rem 0.8rem 0.65rem; font-size: 0.92rem; }
+    .ask ul { list-style: none; padding: 0; margin: 0.3rem 0 0; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .ask li { margin: 0; padding: 0.05rem 0.6rem; border-radius: 999px; background: var(--bg); }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0.7rem; margin-top: 1.1rem; }
+    .tile { border: 1px solid var(--line); border-radius: 12px; padding: 0.6rem 0.9rem 0.8rem; font-size: 0.97rem; }
+    .tile h3, .staff h3 { margin-top: 0; }
+    .vitals .no-vitals { grid-column: 1 / -1; color: var(--muted); }
     .pill { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0 0.5rem; border-radius: 999px; background: var(--brand-soft); color: var(--brand-dark); vertical-align: middle; }
-    .staff { border-left: 4px solid var(--brand); background: var(--brand-soft); border-radius: 8px; padding: 0.4rem 0.9rem 0.6rem; margin-top: 1rem; }
+    .staff { border-left: 4px solid var(--brand); background: var(--brand-soft); border-radius: 8px; padding: 0.7rem 0.9rem 0.7rem; margin-top: 1rem; }
     details.panel summary { cursor: pointer; list-style: none; }
     details.panel summary h2 { display: inline; }
     details.panel summary::after { content: " ▾ show"; color: var(--brand); font-size: 0.9rem; }
@@ -155,7 +168,11 @@
             <h3>Before you arrive</h3>
             <ul id="prep"></ul>
           </div>
-          <h3>Pre-scan questions</h3>
+          <div class="q-head">
+            <h3>Pre-scan questions</h3>
+            <span id="q-count" class="pill" aria-live="polite"></span>
+          </div>
+          <div class="bar" aria-hidden="true"><span id="q-bar"></span></div>
           <p class="note">Answer what you can ahead of time. Answers save as you go, stay in this browser, and go on your card. Your sonographer will still check them with you.</p>
           <form id="questions" class="questions" onsubmit="return false"></form>
           <p><button type="button" class="next" data-go="tab-card">See my pre-scan card →</button></p>
@@ -174,35 +191,27 @@
         <ul class="vitals" id="card-vitals"></ul>
 
         <div class="flags" id="card-flags-box">
-          <h3>Things to check before scanning</h3>
+          <h3>⚠ Things to check before scanning</h3>
           <ul id="card-flags"></ul>
-          <p class="note">Simple reminders made from the record (for example, a name match on blood thinners). Not medical advice. Always confirm with the patient.</p>
+          <p class="note">Simple reminders from a name match on the record. Not medical advice. Always confirm with the patient.</p>
         </div>
 
         <div class="cols">
           <div id="scan-record-box" hidden>
             <h3 id="scan-record-title">From the record for this scan</h3>
-            <ul id="card-scan-record" class="checklist"></ul>
+            <div id="card-scan-record"></div>
           </div>
           <div id="answers-box" hidden>
             <h3>Patient's answers <span class="pill">patient-reported</span></h3>
-            <ul id="card-answers" class="checklist"></ul>
+            <div id="card-answers"></div>
           </div>
         </div>
 
-        <div class="cols">
-          <div>
-            <h3>Allergies</h3>
-            <ul id="card-allergies"></ul>
-            <h3>Current medications</h3>
-            <ul id="card-medications"></ul>
-          </div>
-          <div>
-            <h3>Active problems</h3>
-            <ul id="card-problems"></ul>
-            <h3>Surgeries and procedures in the last 2 years</h3>
-            <ul id="card-procedures"></ul>
-          </div>
+        <div class="tiles">
+          <div class="tile"><h3>Allergies</h3><ul id="card-allergies"></ul></div>
+          <div class="tile"><h3>Current medications</h3><ul id="card-medications"></ul></div>
+          <div class="tile"><h3>Active problems</h3><ul id="card-problems"></ul></div>
+          <div class="tile"><h3>Surgeries and procedures, last 2 years</h3><ul id="card-procedures"></ul></div>
         </div>
 
         <div id="staff-box" class="staff" hidden>
@@ -454,7 +463,11 @@
         button.type = "button";
         button.setAttribute("role", "radio");
         button.setAttribute("aria-checked", String(key === currentScan));
-        button.textContent = SCAN_TYPES[key].label;
+        var name = document.createElement("strong");
+        name.textContent = SCAN_TYPES[key].short;
+        var about = document.createElement("span");
+        about.textContent = SCAN_TYPES[key].about;
+        button.append(name, about);
         button.addEventListener("click", function () {
           currentScan = key;
           localStorage.setItem(storageKey("scan"), key);
@@ -490,21 +503,44 @@
     // For each thing this scan cares about, looks in the FHIR data we already
     // loaded and shows what it found, or "Not in the record, ask the patient".
     function renderRecordChecks(scan, data) {
-      var list = document.getElementById("card-scan-record");
-      list.textContent = "";
-      scan.record.forEach(function (check) {
+      var rows = scan.record.map(function (check) {
         var result = recordCheck(check, data);
-        var li = document.createElement("li");
-        li.className = result.found.length ? "found" : "none";
-        var label = document.createElement("span");
-        label.className = "label";
-        label.textContent = check.label;
-        li.appendChild(label);
-        li.append(result.ok
-          ? (result.found.length ? result.found.join("; ") : "Not in the record. Ask the patient.")
-          : "Couldn't load this part of the record. Ask the patient.");
-        list.appendChild(li);
+        return { label: check.label, value: result.found.join("; "), failed: !result.ok };
       });
+      fillFacts("card-scan-record", rows, "Not in the record, so ask the patient about");
+    }
+
+    // Fills one side of the card. Things we know get a row each. Things we
+    // don't know go in one "ask" box, so they're short but never hidden.
+    function fillFacts(id, rows, askTitle) {
+      var box = document.getElementById(id);
+      box.textContent = "";
+      var known = rows.filter(function (row) { return row.value; });
+      if (known.length) {
+        var list = document.createElement("dl");
+        known.forEach(function (row) {
+          var label = document.createElement("dt");
+          label.textContent = row.label;
+          var value = document.createElement("dd");
+          value.textContent = row.value;
+          list.append(label, value);
+        });
+        box.appendChild(list);
+      }
+      addAskBox(box, "Couldn't load, so ask the patient about", rows.filter(function (row) { return !row.value && row.failed; }));
+      addAskBox(box, askTitle, rows.filter(function (row) { return !row.value && !row.failed; }));
+    }
+
+    function addAskBox(box, title, rows) {
+      if (!rows.length) return;
+      var ask = document.createElement("div");
+      ask.className = "ask";
+      var heading = document.createElement("strong");
+      heading.textContent = title;
+      var list = document.createElement("ul");
+      rows.forEach(function (row) { addRow(list, row.label); });
+      ask.append(heading, list);
+      box.appendChild(ask);
     }
 
     // Returns { ok, found: [text...] } for one check from scan-types.js.
@@ -639,19 +675,13 @@
     // Copies the patient's answers onto the pre-scan card, marking unanswered ones.
     function renderAnswers(scan) {
       var answers = loadAnswers();
-      var list = document.getElementById("card-answers");
-      list.textContent = "";
-      scan.questions.forEach(function (q) {
-        var value = answerText(q, answers);
-        var li = document.createElement("li");
-        li.className = value ? "found" : "none";
-        var label = document.createElement("span");
-        label.className = "label";
-        label.textContent = q.text;
-        li.appendChild(label);
-        li.append(value || "Not answered yet. Ask the patient.");
-        list.appendChild(li);
+      var rows = scan.questions.map(function (q) {
+        return { label: q.short, value: answerText(q, answers) };
       });
+      fillFacts("card-answers", rows, "Not answered yet, so ask the patient about");
+      var done = rows.filter(function (row) { return row.value; }).length;
+      document.getElementById("q-count").textContent = done + " of " + rows.length + " answered";
+      document.getElementById("q-bar").style.width = (100 * done / rows.length) + "%";
     }
 
     // The 4 quick numbers at the top of the card: BMI, blood pressure,
@@ -663,6 +693,10 @@
       var bp = newestBloodPressure(observations);
       var height = newestWithCode(observations, CODES.height);
       var weight = newestWithCode(observations, CODES.weight);
+      if (ok && !bmi && !bp && !height && !weight) {
+        addRow(list, "BMI, blood pressure, height and weight are not recorded. Measure or ask on the day.", "no-vitals");
+        return;
+      }
       addVital(list, "BMI", ok ? quantityText(bmi && bmi.valueQuantity, 1, true) : "Couldn't load", bmi);
       addVital(list, "Blood pressure", ok ? bloodPressureText(bp) : "Couldn't load", bp);
       addVital(list, "Height", ok ? quantityText(height && height.valueQuantity, 0) : "Couldn't load", height);
@@ -703,11 +737,12 @@
     // high BMI, and any section that couldn't load.
     function showFlags(data, activeMeds, recentProcedures) {
       var flags = [];
-      activeMeds.forEach(function (med) {
-        var name = medicationName(med).toLowerCase();
-        var match = BLOOD_THINNERS.filter(function (word) { return name.indexOf(word) !== -1; })[0];
-        if (match) flags.push("Possible blood thinner: " + medicationName(med) + ". Ask before any procedure.");
-      });
+      var thinners = activeMeds.map(medicationName).filter(function (name) {
+        return BLOOD_THINNERS.some(function (word) { return name.toLowerCase().indexOf(word) !== -1; });
+      }).filter(function (name, i, all) { return all.indexOf(name) === i; });
+      if (thinners.length) {
+        flags.push("Possible blood thinner" + (thinners.length > 1 ? "s" : "") + ": " + thinners.join(", ") + ". Ask before any procedure.");
+      }
       recentProcedures.forEach(function (proc) {
         if (SURGERY_WORDS.test(codeText(proc.code))) {
           flags.push("Recent surgery: " + codeText(proc.code) + " (" + formatDate(procedureDate(proc)) + "). Check the area being scanned.");
@@ -721,7 +756,7 @@
       Object.keys(data.status).forEach(function (key) {
         if (!data.status[key]) flags.push("Couldn't load " + key + " from the record, so this card may be missing information.");
       });
-      fillList("card-flags", flags, true, function (text) { return "⚠ " + text; }, "Nothing flagged from the record. Still confirm with the patient.");
+      fillList("card-flags", flags, true, function (text) { return text; }, "Nothing flagged from the record. Still confirm with the patient.");
     }
 
     // Fills one list. If the search failed it says so, if it worked but

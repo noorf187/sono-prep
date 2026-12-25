@@ -19,11 +19,11 @@ No accounts, settings, or installs needed.
 2. Click **Sign in**. You are sent to the SMART Health IT R4 sandbox (`launch.smarthealthit.org`) in **patient standalone launch** mode.
 3. On **Patient Login**, choose a test patient from the dropdown and click **Login**.
 4. On **Authorize App Launch**, review the permissions and click **Approve**.
-5. You come back to Sono Prep. A successful launch shows the patient's name, gender, birth date and age, then the **Pre-scan card**.
+5. You come back to Sono Prep. A successful launch shows the patient's name, gender, birth date and age, then the question **"What scan are you having?"** (or the **Pre-scan card**, if you already picked a scan for that patient in this browser).
 
-**Try this to confirm it works:** sign in as **Mr. Adán Portillo**. The pre-scan card should show his BMI, blood pressure, height and weight with dates, and the "Things to check before scanning" box should flag **Warfarin** as a possible blood thinner. In Step 1, pick **Carotid**: the card's "From the record for a carotid scan" list should show his **Stroke** and **Atrial Fibrillation**, and any answers you tick in Step 2 appear on the card. Then click **Sign out**, sign in as **Mr. Abdul Koepp**, and check that Allergies says "No allergy records found. That doesn't mean no allergies, so ask the patient."
+**Try this to confirm it works:** sign in as **Mr. Adán Portillo**, pick **Carotid**, then open tab **3 · Pre-scan card**. It should show his BMI, blood pressure, height and weight with dates, and the "Things to check before scanning" box should flag **Warfarin** as a possible blood thinner. The "From the record for a carotid scan" list should show his **Stroke** and **Atrial Fibrillation**, and any answers you tick in tab 2 appear on the card. Then click **Sign out**, sign in as **Mr. Abdul Koepp**, and check that Allergies says "No allergy records found. That doesn't mean no allergies, so ask the patient."
 
-To switch patients, click **Sign out** at the bottom of the page first, then sign in again and pick a different name.
+To switch patients, click **Sign out** at the top right first, then sign in again and pick a different name.
 
 | Page | URL |
 | --- | --- |
@@ -37,10 +37,10 @@ To switch patients, click **Sign out** at the bottom of the page first, then sig
 
 - **Who it's for:** a patient getting an ultrasound, and the sonographer who scans them.
 - **Problem:** before a scan, sonographers often rely on a paper form or have to dig through the chart for the few things that matter for the scan (blood thinners, recent surgeries, body habitus, allergies).
-- **What the user can do:** sign in with their own health record and get one screen with the pre-scan card, a "things to check" list, and their full record underneath. They can also make a SMART Health Link QR code to share it.
+- **What the user can do:** sign in with their own health record and get one screen with the pre-scan card, a "things to check" list, and their full record in its own tab. They can also make a SMART Health Link QR code to share it.
 - **What I added beyond the starter app:**
   - A **scan type picker** (carotid, abdomen, pelvis, pregnancy, leg veins). Each scan type has its own prep instructions, its own pre-scan questions, and its own list of things to look for in the record. The carotid list follows the patient history items in the [SVU carotid duplex guideline](https://higherlogicdownload.s3.amazonaws.com/SVUNET/93e4ce97-295d-41d8-a606-4285fd50dd27/UploadedImages/Documents/SVU%20Guideline%20Carotid%202011.pdf): stroke/TIA, atrial fibrillation, risk factors (blood pressure, cholesterol, diabetes, heart disease, smoking, age), earlier vascular surgery, blood thinners, symptoms and side, plus a reminder to take blood pressure in both arms
-  - **Pre-scan questions** the patient can answer ahead of time. The answers go on the card, marked as patient-reported, and anything unanswered says "Ask the patient"
+  - **Pre-scan questions** the patient can answer ahead of time. The answers go on the card, marked as patient-reported, and anything unanswered goes in a "Not answered yet, so ask the patient about" box
   - The **Pre-scan card** (BMI, blood pressure, height, weight, allergies, current meds, active problems, surgeries and procedures in the last 2 years)
   - **"Things to check before scanning" flags:** possible blood thinners (name match on active medications), recent surgery in the last 2 years, BMI of 35 or higher, and any part of the record that couldn't load
   - **Display fixes:** blood pressure shown as systolic/diastolic, dates on every item, sensible rounding, only the newest result for each test, immunizations grouped with dose counts
@@ -95,6 +95,7 @@ So: redirect → authorization code → access token → FHIR requests for the p
 - Numbers are **rounded** (for example LDL 105 mg/dL, not 105.12004564964084).
 - Only the **newest result per test** is shown in "Latest results".
 - **Missing is not the same as none:** if there are no allergy records, the card says "No allergy records found. That doesn't mean no allergies, so ask the patient." Empty meds say "No active medication orders found in the record. Ask the patient what they take."
+- **Gaps are listed, not hidden:** scan-specific items that aren't in the record go in a "Not in the record, so ask the patient about" box on the card.
 - **Failed is not the same as empty:** if a search fails or a scope isn't granted, that section says "Couldn't load this from the record" and a flag warns that the card may be missing information.
 - **Limits:** the blood thinner flag is a simple name match and can miss drugs. The surgery flag uses keywords in the procedure name. "Current medications" means MedicationRequest status `active`, which depends on how up to date the record is. The flags are reminders, not medical advice.
 
