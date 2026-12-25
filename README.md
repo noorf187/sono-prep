@@ -124,6 +124,7 @@ The app can share the pre-scan card as a **SMART Health Link**. In Step 4, **Cre
 These are not built yet and are not shown as working in the app:
 
 - Let the sonographer send updated answers back to the patient's record (right now the app is read-only)
+- Make the health link expire after the appointment, to protect the patient's privacy (right now it doesn't expire)
 - Check medications against a real drug database instead of a name match
 - Let the patient say which body part is being scanned, so the flags can focus on that area
 - Run against a real hospital's FHIR server (needs app registration and a client ID from that hospital)
